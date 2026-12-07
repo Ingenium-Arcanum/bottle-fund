@@ -267,19 +267,20 @@ function render(){const t=totals();
   drawBottle();}
 
 const TASTE={'Mild & zacht':'Mild & smooth','Vol & rijk':'Full & rich','Krachtig & rokerig':'Bold & smoky','Medium & granig':'Medium & grainy'};
-const LAND={'Argentinië':'Argentina','Chili':'Chile','Uruguay':'Uruguay','Portugal':'Portugal','Wales':'Wales','China':'China','Schotland':'Scotland','Ierland':'Ireland','Verenigde Staten':'USA','Nederland':'Netherlands','Duitsland':'Germany','Frankrijk':'France','België':'Belgium','Zuid-Afrika':'South Africa','Australië':'Australia','Zweden':'Sweden','Engeland':'England','Zwitserland':'Switzerland','Oostenrijk':'Austria','Denemarken':'Denmark','Spanje':'Spain','Italië':'Italy','Nieuw-Zeeland':'New Zealand','Finland':'Finland','IJsland':'Iceland','Tsjechië':'Czechia','Israël':'Israel','Mexico':'Mexico'};
+const LAND={'Hongarije':'Hungary','Griekenland':'Greece','Libanon':'Lebanon','Roemenië':'Romania','Georgië':'Georgia','Moldavië':'Moldova','Slovenië':'Slovenia','Kroatië':'Croatia','Bulgarije':'Bulgaria','Verenigd Koninkrijk':'United Kingdom','Luxemburg':'Luxembourg','Turkije':'Turkey','Argentinië':'Argentina','Chili':'Chile','Uruguay':'Uruguay','Portugal':'Portugal','Wales':'Wales','China':'China','Schotland':'Scotland','Ierland':'Ireland','Verenigde Staten':'USA','Nederland':'Netherlands','Duitsland':'Germany','Frankrijk':'France','België':'Belgium','Zuid-Afrika':'South Africa','Australië':'Australia','Zweden':'Sweden','Engeland':'England','Zwitserland':'Switzerland','Oostenrijk':'Austria','Denemarken':'Denmark','Spanje':'Spain','Italië':'Italy','Nieuw-Zeeland':'New Zealand','Finland':'Finland','IJsland':'Iceland','Tsjechië':'Czechia','Israël':'Israel','Mexico':'Mexico'};
 const tl=t=>TASTE[t]||t,ll=c=>LAND[c]||c;
-let taste='All',land='';
+let taste='All',land='';const WINES=['Rode wijn','Witte wijn','Rosé','Mousserend','Port & sherry'];
 function renderCat(){const cats=['All',...new Set(cat.items.map(c=>c.cat))];
   $('cats').innerHTML=cats.map(c=>`<button aria-pressed="${c===filt}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
-  const wh=filt==='Whisky';$('whF').hidden=!wh;
-  if(wh){const W=cat.items.filter(c=>c.cat==='Whisky');
+  const wh=filt==='Whisky',byLand=wh||WINES.includes(filt);$('whF').hidden=!byLand;$('tastes').hidden=!wh;
+  if(byLand){const W=cat.items.filter(c=>c.cat===filt);
+    if(land&&!W.some(c=>c.country===land))land='';
     $('tastes').innerHTML=['All',...Object.keys(TASTE)].map(t=>`<button aria-pressed="${t===taste}" data-taste="${esc(t)}">${esc(t==='All'?'Any taste':tl(t))}</button>`).join('');
     const cs={};W.forEach(c=>{if(c.country)cs[c.country]=(cs[c.country]||0)+1});
     $('country').innerHTML=`<option value="">Any country</option>`+Object.entries(cs).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<option value="${esc(c)}" ${c===land?'selected':''}>${esc(ll(c))} (${n})</option>`).join('')}
   const q=$('q').value.trim().toLowerCase(),so=$('sort').value,mx=+$('maxp').value||0,stock=$('instock').checked;
   let l=cat.items.filter(c=>(filt==='All'||c.cat===filt)&&(!q||[c.name,c.cat,c.taste,tl(c.taste),c.country,ll(c.country)].join(' ').toLowerCase().includes(q))
-    &&(!mx||c.price<=mx)&&(!stock||!c.soldOut)&&(!wh||((taste==='All'||c.taste===taste)&&(!land||c.country===land))));
+    &&(!mx||c.price<=mx)&&(!stock||!c.soldOut)&&(!wh||taste==='All'||c.taste===taste)&&(!byLand||!land||c.country===land));
   l.sort(so==='asc'?(a,b)=>a.price-b.price:so==='desc'?(a,b)=>b.price-a.price:so==='deal'?(a,b)=>((b.was||b.price)-b.price)-((a.was||a.price)-a.price):so==='rate'?(a,b)=>(b.rating||0)-(a.rating||0)||a.price-b.price:(a,b)=>a.name.localeCompare(b.name));
   $('catCount').textContent=`${l.length} bottle${l.length===1?'':'s'}`;
   $('more').hidden=showAll||l.length<=30;$('more').textContent=`Show all ${l.length}`;const shown=showAll?l:l.slice(0,30);

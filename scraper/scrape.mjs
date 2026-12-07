@@ -11,15 +11,15 @@ const BASE = 'https://www.gall.nl';
 // limit: how many bottles to keep per category, in Gall's own order (most popular first).
 const CATS = [
   { cat: 'Whisky', path: '/whisky/', limit: Infinity },
-  { cat: 'Rode wijn', path: '/wijn/rode-wijn/', limit: 60 },
-  { cat: 'Witte wijn', path: '/wijn/witte-wijn/', limit: 60 },
-  { cat: 'Rosé', path: '/wijn/rose-wijn/', limit: 30 },
-  { cat: 'Mousserend', path: '/mousserende-wijn/', limit: 40 },
+  { cat: 'Rode wijn', path: '/wijn/rode-wijn/', limit: 300 },
+  { cat: 'Witte wijn', path: '/wijn/witte-wijn/', limit: 250 },
+  { cat: 'Rosé', path: '/wijn/rose-wijn/', limit: 80 },
+  { cat: 'Mousserend', path: '/mousserende-wijn/', limit: 120 },
   { cat: 'Rum', path: '/mixen/rum/', limit: 50 },
   { cat: 'Gin', path: '/mixen/gin/', limit: 50 },
   { cat: 'Tequila', path: '/mixen/tequila/', limit: 30 },
   { cat: 'Cognac & brandy', path: '/cognac-brandy/', limit: 40 },
-  { cat: 'Port & sherry', path: '/port-sherry/', limit: 30 },
+  { cat: 'Port & sherry', path: '/port-sherry/', limit: 60 },
   { cat: 'Likeur', path: '/likeuren/', limit: 40 },
 ];
 
