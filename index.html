@@ -57,6 +57,10 @@ a{color:var(--wine2)}
 .pos{color:var(--ok)}.neg{color:var(--bad)}
 .empty{color:var(--mut);padding:18px 0;text-align:center}
 .note{font-size:13px;color:var(--mut)}
+.bud{display:grid;gap:12px}.bud .big2{font:700 clamp(26px,4vw,36px)/1.1 Inter,sans-serif;font-variant-numeric:tabular-nums}
+.bar{display:flex;height:28px;border-radius:8px;overflow:hidden;background:var(--line)}
+.bar span{display:block;height:100%;min-width:0}.b-bk{background:var(--wine2)}.b-wl{background:var(--amber)}.b-ov{background:repeating-linear-gradient(45deg,var(--bad) 0 6px,transparent 6px 12px)}.b-fr{background:light-dark(#dfe9dc,#21352a)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .status{font-size:14px;color:#e9c9d1;margin-top:10px;min-height:1.2em}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
 details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
@@ -92,8 +96,9 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap sec">
-  <h2>Wishlist</h2><p class="lead">Bottles we'd like at some point. Move one into the basket when the pot allows.</p>
-  <div class="card scroll"><table class="stack"><thead><tr><th>Bottle</th><th>Who wants it</th><th class="num">Price</th><th></th></tr></thead><tbody id="wish"></tbody></table></div>
+  <h2>Wishlist</h2><p class="lead">Bottles we'd like at some point, and what they'd take from the pot. Top to bottom, in the order you added them.</p>
+  <div class="card bud" id="bud"></div>
+  <div class="card scroll"><table class="stack"><thead><tr><th>Bottle</th><th>Who wants it</th><th class="num">Price</th><th class="num">Running total</th><th>Affordable</th><th></th></tr></thead><tbody id="wish"></tbody></table></div>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap sec">
@@ -222,8 +227,22 @@ function render(){const t=totals();
     +`<tr class="tot"><td>Still to buy</td><td></td><td></td><td></td><td class="num">${eur(t.basket)}</td><td class="num ${t.bal-t.basket>=0?'pos':'neg'}">${t.bal-t.basket>=0?'Fits':'Short '+eur(t.basket-t.bal)}</td></tr>`
     :`<tr><td colspan="6" class="empty">Nothing planned for ${esc(monthName(month))}. Add bottles from the wishlist or the price list below.</td></tr>`;
   const wl=items.filter(i=>i.status==='wish');
-  $('wish').innerHTML=wl.length?wl.map(i=>`<tr><td>${name(i)}</td><td>${whoSel(i)}</td><td class="num">${eur(i.price)}</td><td><div class="act"><button class="sm pri" data-st="${esc(i.id)}" data-to="planned">Into ${esc(monthName(month).split(' ')[0])}</button>${del(i)}</div></td></tr>`).join('')
-    :`<tr><td colspan="4" class="empty">The wishlist is empty. Use “Wish” in the price list to add one.</td></tr>`;
+  const mon=(+S.monthly[0]||0)+(+S.monthly[1]||0),free=Math.max(0,t.bal-t.basket),cost=i=>(+i.price||0)*(+i.qty||1);
+  const wlT=wl.reduce((a,i)=>a+cost(i),0);let cum=0;
+  const when=c=>c<=free+0.005?'<span class="pos">Now</span>':mon>0?`In ~${Math.ceil((c-free)/mon)} mo`:'—';
+  const rowsW=wl.map(i=>{cum+=cost(i);return{i,cum}});
+  if(!wl.length)$('bud').innerHTML=`<div class="meta">Add bottles to the wishlist to see what they'd take from the budget.</div>`;
+  else{const need=t.basket+wlT,T=Math.max(t.bal,need,1),pc=v=>(Math.max(0,v)/T*100).toFixed(2)+'%';
+    const cov=Math.min(wlT,free),over=Math.max(0,need-Math.max(t.bal,0)),left=Math.max(0,t.bal-need),share=free>0?Math.round(wlT/free*100):null;
+    const fitsN=rowsW.filter(r=>r.cum<=free+0.005).length;
+    $('bud').innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="meta">Whole wishlist (${wl.length} bottle${wl.length===1?'':'s'})</div><div class="big2">${esc(eur(wlT))}</div></div>
+      <div style="text-align:right"><div class="meta">Free in the pot after ${esc(monthName(month))}'s basket</div><div class="big2">${esc(eur(free))}</div></div></div>
+      <div class="bar" role="img" aria-label="Pot split into basket, wishlist and what is left"><span class="b-bk" style="width:${pc(Math.min(t.basket,Math.max(t.bal,0)))}"></span><span class="b-wl" style="width:${pc(cov)}"></span><span class="b-ov" style="width:${pc(over)}"></span><span class="b-fr" style="width:${pc(left)}"></span></div>
+      <div class="leg"><span><i class="b-bk"></i>Basket ${esc(eur(t.basket))}</span><span><i class="b-wl"></i>Wishlist covered ${esc(eur(cov))}</span>${over>0?`<span><i class="b-ov"></i>Short ${esc(eur(over))}</span>`:''}<span><i class="b-fr"></i>Left over ${esc(eur(left))}</span></div>
+      <div>${over>0?`The wishlist is <b>${share!==null?share+'% of':'more than'}</b> what's free. ${fitsN?`You can buy the first ${fitsN} of ${wl.length} now; the rest needs`:`Nothing on it fits yet; all of it needs`} <b>${esc(eur(over))}</b> more${mon>0?`, about <b>${Math.ceil(over/mon)} month${Math.ceil(over/mon)===1?'':'s'}</b> of saving at ${esc(eur(mon))} a month`:''}.`
+        :`Everything on the wishlist fits: it takes <b>${share}%</b> of what's free, leaving ${esc(eur(left))}.`}</div>`}
+  $('wish').innerHTML=wl.length?rowsW.map(({i,cum})=>`<tr><td>${name(i)}</td><td>${whoSel(i)}</td><td class="num">${eur(cost(i))}</td><td class="num">${eur(cum)}</td><td>${when(cum)}</td><td><div class="act"><button class="sm pri" data-st="${esc(i.id)}" data-to="planned">Into ${esc(monthName(month).split(' ')[0])}</button>${del(i)}</div></td></tr>`).join('')
+    :`<tr><td colspan="6" class="empty">The wishlist is empty. Use “Wish” in the price list to add one.</td></tr>`;
   renderCat();
   const per=[0,1].map(k=>deps.filter(d=>+d.who===k).reduce((a,d)=>a+(+d.amount||0),0));
   $('per').innerHTML=[0,1].map(k=>`<span class="pill" style="font-size:14px;padding:4px 12px">${who(k)}: ${esc(eur(per[k]))}</span>`).join('');
