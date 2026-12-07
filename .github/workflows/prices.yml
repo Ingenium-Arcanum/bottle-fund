@@ -1,0 +1,42 @@
+name: Refresh Gall & Gall prices
+
+on:
+  schedule:
+    - cron: '17 3 * * 1'   # every Monday around 04:17 Amsterdam time
+  workflow_dispatch:         # "Run workflow" button on the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: prices
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Scrape gall.nl
+        run: node scraper/scrape.mjs
+
+      - name: Commit new prices
+        run: |
+          if git diff --quiet -- prices.json; then
+            echo "No price changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add prices.json
+          git commit -m "Refresh Gall & Gall prices"
+          git push
