@@ -111,8 +111,9 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
     <div class="row"><input id="q" class="grow" placeholder="Search bottles, e.g. Laphroaig, Rioja" aria-label="Search">
       <select id="sort" aria-label="Sort"><option value="name">A–Z</option><option value="asc">Cheapest first</option><option value="desc">Priciest first</option><option value="deal">Deals first</option><option value="rate">Best rated</option></select></div>
     <div class="chips" id="cats"></div>
+    <div class="chips" id="tastes" hidden></div>
+    <p class="note" id="tasteNote" hidden></p>
     <div class="row" id="whF" hidden>
-      <div class="chips" id="tastes"></div>
       <select id="country" aria-label="Country"></select>
     </div>
     <div class="row">
@@ -267,25 +268,48 @@ function render(){const t=totals();
   $('ledger').innerHTML=led.length?led.map(l=>`<tr><td class="meta" style="white-space:nowrap">${esc(l.d)}</td><td>${l.t}</td><td class="num ${l.a>=0?'pos':'neg'}">${l.a>=0?'+':'−'}${esc(eur(Math.abs(l.a)))}</td><td>${l.dep?`<button class="sm ghost" data-dd="${esc(l.id)}">${armed===l.id?'Sure?':'×'}</button>`:''}</td></tr>`).join(''):`<tr><td class="empty">No money in yet. Log the first deposits on the left.</td></tr>`;
   drawBottle();}
 
-const TASTE={'Mild & zacht':'Mild & smooth','Vol & rijk':'Full & rich','Krachtig & rokerig':'Bold & smoky','Medium & granig':'Medium & grainy'};
+// Gall's taste profiles: [English name, what Gall says about it]
+const TP={'Mild & zacht':['Mild & smooth','Soft, round and velvety; easy to drink, subtle and elegant, with notes of fig.'],
+ 'Vol & rijk':['Full & rich','Intense and sweet: dried fruit like raisins and apricots, caramel and nuts.'],
+ 'Krachtig & rokerig':['Bold & smoky','Intense and smoky: peat fire, oak and smoke, sometimes salty or iodine notes.'],
+ 'Medium & granig':['Medium & grainy','Grain and oats, pear and apricot, light honey, sometimes spicy. Often good for mixing.'],
+ 'Zacht & Soepel':['Soft & smooth','Smooth and round, soft and easy-going.'],
+ 'Rond & Vol':['Round & full','Smooth and full, with lots of flavour.'],
+ 'Ferm & Stevig':['Firm & structured','Classic, firm wines with medium body and a nice bite.'],
+ 'Complex & Stevig':['Complex & structured','Firm wines with lots of flavour and finesse, in many layers.'],
+ 'Zacht & Fruitig':['Soft & fruity','Fruity, with medium body and soft acidity.'],
+ 'Fris & Fruitig':['Fresh & fruity','Fresh, fruity, elegant and fairly light.'],
+ 'Licht & Fris':['Light & fresh','Fresh and not too heavy, refined and juicy.'],
+ 'Intens & Fris':['Intense & fresh','Fresh and very aromatic, with lots of flavour and plenty of body.'],
+ 'Soepel & Vol':['Smooth & full','Round, full and smooth, with notes of oak ageing.'],
+ 'Verfijnd & Fruitig':['Refined & fruity','Fruity, classic and refined, with many layers.'],
+ 'Rond & Lichtzoet':['Round & off-dry','Sweet, kept in balance by refreshing notes.']};
+const TASTE=Object.fromEntries(Object.entries(TP).map(([k,v])=>[k,v[0]]));
+const TASTED=['Whisky','Rode wijn','Witte wijn','Rosé'];
 const LAND={'Noord-Macedonië':'North Macedonia','Hongarije':'Hungary','Griekenland':'Greece','Libanon':'Lebanon','Roemenië':'Romania','Georgië':'Georgia','Moldavië':'Moldova','Slovenië':'Slovenia','Kroatië':'Croatia','Bulgarije':'Bulgaria','Verenigd Koninkrijk':'United Kingdom','Luxemburg':'Luxembourg','Turkije':'Turkey','Argentinië':'Argentina','Chili':'Chile','Uruguay':'Uruguay','Portugal':'Portugal','Wales':'Wales','China':'China','Schotland':'Scotland','Ierland':'Ireland','Verenigde Staten':'USA','Nederland':'Netherlands','Duitsland':'Germany','Frankrijk':'France','België':'Belgium','Zuid-Afrika':'South Africa','Australië':'Australia','Zweden':'Sweden','Engeland':'England','Zwitserland':'Switzerland','Oostenrijk':'Austria','Denemarken':'Denmark','Spanje':'Spain','Italië':'Italy','Nieuw-Zeeland':'New Zealand','Finland':'Finland','IJsland':'Iceland','Tsjechië':'Czechia','Israël':'Israel','Mexico':'Mexico'};
 const tl=t=>TASTE[t]||t,ll=c=>LAND[c]||c;
 let taste='All',land='';const WINES=['Rode wijn','Witte wijn','Rosé','Mousserend','Port & sherry'];
 function renderCat(){const cats=['All',...new Set(cat.items.map(c=>c.cat))];
   $('cats').innerHTML=cats.map(c=>`<button aria-pressed="${c===filt}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
-  const wh=filt==='Whisky',byLand=wh||WINES.includes(filt);$('whF').hidden=!byLand;$('tastes').hidden=!wh;
+  const wh=filt==='Whisky',byLand=wh||WINES.includes(filt);$('whF').hidden=!byLand;
+  // taste profiles for whisky and still wine, styles for everything else
+  const field=TASTED.includes(filt)?'taste':'style',fc={};
+  if(filt!=='All')cat.items.forEach(c=>{if(c.cat===filt&&c[field])fc[c[field]]=(fc[c[field]]||0)+1});
+  const fv=Object.entries(fc).sort((a,b)=>b[1]-a[1]);if(taste!=='All'&&!fc[taste])taste='All';
+  $('tastes').hidden=fv.length<2;
+  $('tastes').innerHTML=[['All',0],...fv].map(([t,n])=>`<button aria-pressed="${t===taste}" data-taste="${esc(t)}">${esc(t==='All'?(field==='taste'?'Any taste':'Any style'):`${tl(t)} (${n})`)}</button>`).join('');
+  const td=field==='taste'&&TP[taste];$('tasteNote').hidden=!td;if(td)$('tasteNote').textContent=`${td[0]}: ${td[1]}`;
   if(byLand){const W=cat.items.filter(c=>c.cat===filt);
     if(land&&!W.some(c=>c.country===land))land='';
-    $('tastes').innerHTML=['All',...Object.keys(TASTE)].map(t=>`<button aria-pressed="${t===taste}" data-taste="${esc(t)}">${esc(t==='All'?'Any taste':tl(t))}</button>`).join('');
     const cs={};W.forEach(c=>{if(c.country)cs[c.country]=(cs[c.country]||0)+1});
     $('country').innerHTML=`<option value="">Any country</option>`+Object.entries(cs).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<option value="${esc(c)}" ${c===land?'selected':''}>${esc(ll(c))} (${n})</option>`).join('')}
   const q=$('q').value.trim().toLowerCase(),so=$('sort').value,mx=+$('maxp').value||0,stock=$('instock').checked;
-  let l=cat.items.filter(c=>(filt==='All'||c.cat===filt)&&(!q||[c.name,c.cat,c.taste,tl(c.taste),c.country,ll(c.country)].join(' ').toLowerCase().includes(q))
-    &&(!mx||c.price<=mx)&&(!stock||!c.soldOut)&&(!wh||taste==='All'||c.taste===taste)&&(!byLand||!land||c.country===land));
+  let l=cat.items.filter(c=>(filt==='All'||c.cat===filt)&&(!q||[c.name,c.cat,c.taste,tl(c.taste),c.style,c.country,ll(c.country)].join(' ').toLowerCase().includes(q))
+    &&(!mx||c.price<=mx)&&(!stock||!c.soldOut)&&(filt==='All'||taste==='All'||c[field]===taste)&&(!byLand||!land||c.country===land));
   l.sort(so==='asc'?(a,b)=>a.price-b.price:so==='desc'?(a,b)=>b.price-a.price:so==='deal'?(a,b)=>((b.was||b.price)-b.price)-((a.was||a.price)-a.price):so==='rate'?(a,b)=>(b.rating||0)-(a.rating||0)||a.price-b.price:(a,b)=>a.name.localeCompare(b.name));
   $('catCount').textContent=`${l.length} bottle${l.length===1?'':'s'}`;
   $('more').hidden=showAll||l.length<=30;$('more').textContent=`Show all ${l.length}`;const shown=showAll?l:l.slice(0,30);
-  const sub=c=>{const t=c.taste||'',lo=t.toLowerCase();return !t||lo.startsWith(c.cat.toLowerCase().split(' ')[0])||lo.startsWith('overig')?'':tl(t)};
+  const sub=c=>{if(c.style)return c.style;const t=c.taste||'',lo=t.toLowerCase();return !t||lo.startsWith(c.cat.toLowerCase().split(' ')[0])||lo.startsWith('overig')?'':tl(t)};
   const meta=c=>[c.vol,sub(c),c.country&&ll(c.country),c.rating&&('★ '+c.rating)].filter(Boolean).join(' · ');
   $('cat').innerHTML=shown.length?shown.map(c=>{const i=esc(cat.items.indexOf(c));return `<tr><td><div class="nm">${safeUrl(c.url)?`<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a>`:esc(c.name)}</div><div class="meta">${esc(meta(c))}${c.soldOut?' · <span class="neg">sold out online</span>':''}</div></td><td>${esc(c.cat)}</td>
     <td class="num">${c.was?`<s>${esc(eur(c.was))}</s>`:''}${esc(eur(c.price))}</td><td><div class="act"><button class="sm ghost" data-add="${i}" data-to="wish">Wish</button><button class="sm pri" data-add="${i}" data-to="planned">+ Basket</button></div></td></tr>`}).join('')
@@ -324,7 +348,7 @@ const upd=(id,patch,msg)=>change(d=>{const i=d.items.find(x=>x.id===id);if(i)Obj
 let db=true;
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.cat){filt=d.cat;showAll=false;renderCat();return}
+  if(d.cat){if(d.cat!==filt)taste='All';filt=d.cat;showAll=false;renderCat();return}
   if(d.add!==undefined){const c=cat.items[+d.add];if(!c)return;const it={id:nid(),name:c.name,cat:c.cat||'',vol:c.vol||'',price:+c.price,url:c.url||'',qty:1,by:'both',status:d.to,month:d.to==='planned'?month:null,added:today};
     change(x=>x.items.push(it),`Add ${c.name}`,`${c.name} added to the ${d.to==='planned'?'basket':'wishlist'}.`);return}
   if(d.q){const i=byId(d.q);if(!i)return;const n=Math.max(1,(+i.qty||1)+(+d.d));if(n!==i.qty)upd(i.id,{qty:n},`${i.name} ×${n}`);return}
