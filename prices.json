@@ -1,0 +1,565 @@
+{
+"updated": "7 December 2026",
+"items": [
+{
+"name": "Jack Daniel's Tennessee Whiskey",
+"cat": "Whisky",
+"vol": "70 cl",
+"price": 22.99,
+"was": 28.99,
+"url": "https://www.gall.nl/jack-daniels-tennessee-whiskey-70cl-729957.html"
+},
+{
+"name": "Glenfiddich 12 Years",
+"cat": "Whisky",
+"vol": "70 cl",
+"price": 35.99,
+"was": 44.99,
+"url": "https://www.gall.nl/glenfiddich-12-years-70cl-700363.html"
+},
+{
+"name": "Chivas Regal 12 Years",
+"cat": "Whisky",
+"vol": "70 cl",
+"price": 26.99,
+"was": 32.99,
+"url": "https://www.gall.nl/chivas-regal-12-years-70cl-691011.html"
+},
+{
+"name": "The Glenlivet Founder's Reserve",
+"cat": "Whisky",
+"vol": "70 cl",
+"price": 29.99,
+"was": 39.99,
+"url": "https://www.gall.nl/the-glenlivet-founders-reserve-70cl-704806.html"
+},
+{
+"name": "Jameson",
+"cat": "Whisky",
+"vol": "100 cl",
+"price": 25.99,
+"was": 34.49,
+"url": "https://www.gall.nl/jameson-100cl-719021.html"
+},
+{
+"name": "Tullamore Dew",
+"cat": "Whisky",
+"vol": "70 cl",
+"price": 24.99,
+"was": null,
+"url": "https://www.gall.nl/tullamore-dew-70cl-719412.html"
+},
+{
+"name": "Jura 14 Years",
+"cat": "Whisky",
+"vol": "70 cl",
+"price": 35.99,
+"was": 43.99,
+"url": "https://www.gall.nl/jura-14-years-70cl-412805.html"
+},
+{
+"name": "The Singleton Andalucia Reserva",
+"cat": "Whisky",
+"vol": "70 cl",
+"price": 34.99,
+"was": null,
+"url": "https://www.gall.nl/the-singleton-andalucia-reserva-70cl-477494.html"
+},
+{
+"name": "Johnnie Walker Red Label",
+"cat": "Whisky",
+"vol": "100 cl",
+"price": 26.65,
+"was": null,
+"url": "https://www.gall.nl/johnnie-walker-red-label-100cl-690082.html"
+},
+{
+"name": "The Famous Grouse",
+"cat": "Whisky",
+"vol": "100 cl",
+"price": 19.99,
+"was": 25.99,
+"url": "https://www.gall.nl/the-famous-grouse-100cl-693847.html"
+},
+{
+"name": "Johnnie Walker Black Ruby",
+"cat": "Whisky",
+"vol": "70 cl",
+"price": 29.99,
+"was": 39.99,
+"url": "https://www.gall.nl/johnnie-walker-black-ruby-70cl-460494.html"
+},
+{
+"name": "Salentein KILLKA Malbec",
+"cat": "Rode wijn",
+"vol": "75 cl",
+"price": 10.65,
+"was": null,
+"url": "https://www.gall.nl/salentein-killka-malbec-rood-75cl-467898.html"
+},
+{
+"name": "Mucho Más Tinto",
+"cat": "Rode wijn",
+"vol": "75 cl",
+"price": 5.99,
+"was": 7.99,
+"url": "https://www.gall.nl/mucho-mas-tinto-rood-75cl-117196.html"
+},
+{
+"name": "Errazuriz Estate Reserva Cabernet Sauvignon",
+"cat": "Rode wijn",
+"vol": "75 cl",
+"price": 9.29,
+"was": null,
+"url": "https://www.gall.nl/errazuriz-estate-reserva-cabernet-sauvignon-rood-75cl-409448.html"
+},
+{
+"name": "Alamos Velvet Malbec",
+"cat": "Rode wijn",
+"vol": "75 cl",
+"price": 7.99,
+"was": null,
+"url": "https://www.gall.nl/alamos-velvet-malbec-rood-75cl-469432.html"
+},
+{
+"name": "Piccini Memoro Quattro Elementi Primitivo",
+"cat": "Rode wijn",
+"vol": "75 cl",
+"price": 6.49,
+"was": 8.65,
+"url": "https://www.gall.nl/piccini-memoro-quattro-elementi-primitivo-rood-75cl-481238.html"
+},
+{
+"name": "Bruce Jack Pinotage Malbec",
+"cat": "Rode wijn",
+"vol": "75 cl",
+"price": 7.99,
+"was": null,
+"url": "https://www.gall.nl/bruce-jack-pinotage-malbec-rood-75cl-144576.html"
+},
+{
+"name": "Argento AG 47 Malbec",
+"cat": "Rode wijn",
+"vol": "75 cl",
+"price": 7.32,
+"was": null,
+"url": "https://www.gall.nl/argento-ag-47-malbec-rood-75cl-465712.html"
+},
+{
+"name": "Salentein KILLKA Chardonnay",
+"cat": "Witte wijn",
+"vol": "75 cl",
+"price": 10.65,
+"was": null,
+"url": "https://www.gall.nl/salentein-killka-chardonnay-wit-75cl-467855.html"
+},
+{
+"name": "Whale's Tale Sauvignon Blanc",
+"cat": "Witte wijn",
+"vol": "75 cl",
+"price": 9.99,
+"was": null,
+"url": "https://www.gall.nl/whales-tale-sauvignon-blanc-wit-75cl-385158.html"
+},
+{
+"name": "Errazuriz Estate Reserva Sauvignon Blanc",
+"cat": "Witte wijn",
+"vol": "75 cl",
+"price": 9.29,
+"was": null,
+"url": "https://www.gall.nl/errazuriz-estate-reserva-sauvignon-blanc-wit-75cl-409618.html"
+},
+{
+"name": "Torres Viña Sol Bio",
+"cat": "Witte wijn",
+"vol": "75 cl",
+"price": 6.99,
+"was": null,
+"url": "https://www.gall.nl/torres-vi%C3%B1a-sol-bio-wit-75cl-315052.html"
+},
+{
+"name": "F. Chauvenet Reserve Chardonnay",
+"cat": "Witte wijn",
+"vol": "75 cl",
+"price": 7.49,
+"was": 9.99,
+"url": "https://www.gall.nl/f.-chauvenet-reserve-chardonnay-wit-75cl-486353.html"
+},
+{
+"name": "Baumgartner Grüner Veltliner",
+"cat": "Witte wijn",
+"vol": "75 cl",
+"price": 4.99,
+"was": 6.65,
+"url": "https://www.gall.nl/baumgartner-gr%C3%BCner-veltliner-wit-75cl-219819.html"
+},
+{
+"name": "Mucho Más Rosado",
+"cat": "Rosé",
+"vol": "75 cl",
+"price": 5.99,
+"was": 7.99,
+"url": "https://www.gall.nl/mucho-mas-rosado-rose-75cl-410861.html"
+},
+{
+"name": "Cune Rosado",
+"cat": "Rosé",
+"vol": "75 cl",
+"price": 9.19,
+"was": null,
+"url": "https://www.gall.nl/cune-rosado-rose-75cl-106216.html"
+},
+{
+"name": "Bisous Rosé",
+"cat": "Rosé",
+"vol": "75 cl",
+"price": 9.99,
+"was": null,
+"url": "https://www.gall.nl/bisous-rose-rose-75cl-461571.html"
+},
+{
+"name": "Planeta Rosé",
+"cat": "Rosé",
+"vol": "75 cl",
+"price": 11.99,
+"was": null,
+"url": "https://www.gall.nl/planeta-rose-rose-75cl-409049.html"
+},
+{
+"name": "Kanonkop Kadette Pinotage Rosé",
+"cat": "Rosé",
+"vol": "75 cl",
+"price": 9.99,
+"was": null,
+"url": "https://www.gall.nl/kanonkop-kadette-pinotage-rose-rose-75cl-112275.html"
+},
+{
+"name": "Veuve Clicquot Brut",
+"cat": "Mousserend",
+"vol": "75 cl",
+"price": 54.99,
+"was": 68,
+"url": "https://www.gall.nl/veuve-clicquot-brut-wit-75cl-109061.html"
+},
+{
+"name": "Moët & Chandon Brut Impérial",
+"cat": "Mousserend",
+"vol": "75 cl",
+"price": 44.99,
+"was": 54,
+"url": "https://www.gall.nl/moet-chandon-brut-imperial-wit-75cl-100455.html"
+},
+{
+"name": "R de Ruinart",
+"cat": "Mousserend",
+"vol": "75 cl",
+"price": 64,
+"was": 77,
+"url": "https://www.gall.nl/r-de-ruinart-wit-75cl-108863.html"
+},
+{
+"name": "Pommery Brut Royal",
+"cat": "Mousserend",
+"vol": "75 cl",
+"price": 34.99,
+"was": 46.65,
+"url": "https://www.gall.nl/pommery-brut-royal-wit-75cl-109908.html"
+},
+{
+"name": "Louis Roederer Collection 246",
+"cat": "Mousserend",
+"vol": "75 cl",
+"price": 49,
+"was": 64,
+"url": "https://www.gall.nl/louis-roederer-collection-246-wit-75cl-109010.html"
+},
+{
+"name": "Deutz Brut Classic",
+"cat": "Mousserend",
+"vol": "75 cl",
+"price": 55,
+"was": null,
+"url": "https://www.gall.nl/deutz-brut-classic-wit-75cl-113719.html"
+},
+{
+"name": "Cune Cava",
+"cat": "Mousserend",
+"vol": "75 cl",
+"price": 9.99,
+"was": null,
+"url": "https://www.gall.nl/cune-cava-wit-75cl-148229.html"
+},
+{
+"name": "Canti Prosecco Millesimato",
+"cat": "Mousserend",
+"vol": "75 cl",
+"price": 8.49,
+"was": 10.65,
+"url": "https://www.gall.nl/canti-prosecco-millesimato-wit-75cl-139386.html"
+},
+{
+"name": "Ca'Val Prosecco",
+"cat": "Mousserend",
+"vol": "75 cl",
+"price": 6.49,
+"was": 7.99,
+"url": "https://www.gall.nl/caval-prosecco-wit-75cl-448605.html"
+},
+{
+"name": "Bacardí Carta Blanca",
+"cat": "Rum",
+"vol": "150 cl",
+"price": 24.99,
+"was": 32.99,
+"url": "https://www.gall.nl/bacardi-carta-blanca-150cl-769851.html"
+},
+{
+"name": "Captain Morgan Dark Rum",
+"cat": "Rum",
+"vol": "70 cl",
+"price": 16.49,
+"was": 19.69,
+"url": "https://www.gall.nl/captain-morgan-dark-rum-70cl-769258.html"
+},
+{
+"name": "Bacardí Carta Negra",
+"cat": "Rum",
+"vol": "70 cl",
+"price": 18.99,
+"was": null,
+"url": "https://www.gall.nl/bacardi-carta-negra-70cl-768367.html"
+},
+{
+"name": "Myer's Jamaican Rum",
+"cat": "Rum",
+"vol": "70 cl",
+"price": 18.79,
+"was": null,
+"url": "https://www.gall.nl/myers-jamaican-rum-70cl-425575.html"
+},
+{
+"name": "Stroh Rum 38%",
+"cat": "Rum",
+"vol": "70 cl",
+"price": 19.99,
+"was": null,
+"url": "https://www.gall.nl/stroh-rum-38%25-70cl-760404.html"
+},
+{
+"name": "Tanqueray London Dry",
+"cat": "Gin",
+"vol": "70 cl",
+"price": 17.49,
+"was": 22.99,
+"url": "https://www.gall.nl/tanqueray-london-dry-70cl-770817.html"
+},
+{
+"name": "Hendrick's",
+"cat": "Gin",
+"vol": "70 cl",
+"price": 39.99,
+"was": null,
+"url": "https://www.gall.nl/hendricks-70cl-779504.html"
+},
+{
+"name": "Bombay Sapphire",
+"cat": "Gin",
+"vol": "70 cl",
+"price": 18.99,
+"was": 24.49,
+"url": "https://www.gall.nl/bombay-sapphire-70cl-778818.html"
+},
+{
+"name": "Beefeater London Dry",
+"cat": "Gin",
+"vol": "70 cl",
+"price": 16.99,
+"was": 21.99,
+"url": "https://www.gall.nl/beefeater-london-dry-70cl-770299.html"
+},
+{
+"name": "Gordon's London Dry",
+"cat": "Gin",
+"vol": "70 cl",
+"price": 13.99,
+"was": 17.99,
+"url": "https://www.gall.nl/gordons-london-dry-70cl-770418.html"
+},
+{
+"name": "Whitley Neill Rhubarb & Ginger",
+"cat": "Gin",
+"vol": "70 cl",
+"price": 28.99,
+"was": null,
+"url": "https://www.gall.nl/whitley-neill-rhubarb-ginger-70cl-120200.html"
+},
+{
+"name": "Jose Cuervo Especial Silver",
+"cat": "Tequila",
+"vol": "70 cl",
+"price": 17.49,
+"was": 21.49,
+"url": "https://www.gall.nl/jose-cuervo-especial-silver-70cl-795100.html"
+},
+{
+"name": "Cazadores Blanco",
+"cat": "Tequila",
+"vol": "70 cl",
+"price": 23.99,
+"was": 29.99,
+"url": "https://www.gall.nl/cazadores-blanco-70cl-143049.html"
+},
+{
+"name": "Jose Cuervo 1800 Reposado",
+"cat": "Tequila",
+"vol": "70 cl",
+"price": 28.99,
+"was": 34.99,
+"url": "https://www.gall.nl/jose-cuervo-1800-reposado-70cl-449253.html"
+},
+{
+"name": "Casamigos Reposado",
+"cat": "Tequila",
+"vol": "70 cl",
+"price": 54.99,
+"was": null,
+"url": "https://www.gall.nl/casamigos-reposado-70cl-155160.html"
+},
+{
+"name": "Monte Alban Mezcal",
+"cat": "Tequila",
+"vol": "70 cl",
+"price": 24.99,
+"was": null,
+"url": "https://www.gall.nl/monte-alban-mezcal-70cl-426636.html"
+},
+{
+"name": "Remy Martin VSOP",
+"cat": "Cognac & brandy",
+"vol": "70 cl",
+"price": 39.99,
+"was": 49.99,
+"url": "https://www.gall.nl/remy-martin-vsop-70cl-748064.html"
+},
+{
+"name": "Hennessy VS",
+"cat": "Cognac & brandy",
+"vol": "70 cl",
+"price": 47.79,
+"was": null,
+"url": "https://www.gall.nl/hennessy-vs-70cl-740608.html"
+},
+{
+"name": "Joseph Guy VSOP",
+"cat": "Cognac & brandy",
+"vol": "70 cl",
+"price": 36.99,
+"was": 46.49,
+"url": "https://www.gall.nl/joseph-guy-vsop-70cl-741027.html"
+},
+{
+"name": "Frapin VSOP",
+"cat": "Cognac & brandy",
+"vol": "70 cl",
+"price": 59.99,
+"was": null,
+"url": "https://www.gall.nl/frapin-vsop-70cl-742236.html"
+},
+{
+"name": "Metaxa 12*",
+"cat": "Cognac & brandy",
+"vol": "70 cl",
+"price": 36.49,
+"was": null,
+"url": "https://www.gall.nl/metaxa-12*-70cl-448656.html"
+},
+{
+"name": "Graham's 10 Years Old Tawny",
+"cat": "Port & sherry",
+"vol": "75 cl",
+"price": 24.99,
+"was": 31.99,
+"url": "https://www.gall.nl/grahams-10-years-old-tawny-rood-75cl-467030.html"
+},
+{
+"name": "Graham's 20 Years Old Tawny",
+"cat": "Port & sherry",
+"vol": "75 cl",
+"price": 42,
+"was": 52,
+"url": "https://www.gall.nl/grahams-20-years-old-tawny-rood-75cl-467006.html"
+},
+{
+"name": "Dow's Fine Tawny",
+"cat": "Port & sherry",
+"vol": "75 cl",
+"price": 10.49,
+"was": 13.29,
+"url": "https://www.gall.nl/dows-fine-tawny-rood-75cl-460451.html"
+},
+{
+"name": "Kopke Reserve Tawny",
+"cat": "Port & sherry",
+"vol": "75 cl",
+"price": 16.65,
+"was": null,
+"url": "https://www.gall.nl/kopke-reserve-tawny-rood-75cl-464619.html"
+},
+{
+"name": "Gonzalez Byass Tio Pepe Fino",
+"cat": "Port & sherry",
+"vol": "75 cl",
+"price": 11.29,
+"was": null,
+"url": "https://www.gall.nl/gonzalez-byass-tio-pepe-fino-75cl-421294.html"
+},
+{
+"name": "Baileys Original Irish Cream",
+"cat": "Likeur",
+"vol": "70 cl",
+"price": 18.99,
+"was": null,
+"url": "https://www.gall.nl/baileys-original-irish-cream-70cl-660205.html"
+},
+{
+"name": "Cointreau",
+"cat": "Likeur",
+"vol": "70 cl",
+"price": 19.99,
+"was": 26.49,
+"url": "https://www.gall.nl/cointreau-70cl-671711.html"
+},
+{
+"name": "Licor 43",
+"cat": "Likeur",
+"vol": "100 cl",
+"price": 22.99,
+"was": 29.99,
+"url": "https://www.gall.nl/licor-43-100cl-669784.html"
+},
+{
+"name": "Disaronno Originale",
+"cat": "Likeur",
+"vol": "150 cl",
+"price": 29.99,
+"was": 39.99,
+"url": "https://www.gall.nl/disaronno-originale-150cl-605123.html"
+},
+{
+"name": "Villa Massa Limoncello",
+"cat": "Likeur",
+"vol": "70 cl",
+"price": 18.99,
+"was": 24.99,
+"url": "https://www.gall.nl/villa-massa-limoncello-70cl-678090.html"
+},
+{
+"name": "Luxardo Sambuca",
+"cat": "Likeur",
+"vol": "70 cl",
+"price": 15.99,
+"was": 19.99,
+"url": "https://www.gall.nl/luxardo-sambuca-70cl-659215.html"
+}
+]
+}

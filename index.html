@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Bottle Fund</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#5e1428">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, convivial, but a money tool: figures first, honest.
+   IDEA: a wine merchant's cellar book: a bottle that fills as the pot grows, a ruled ledger.
+   PICTURE: big SVG bottle filling with amber to the balance, a line marking this month's basket cost.
+   COLOUR and TYPE: burgundy field, white paper, amber accent; DM Serif Display titles, Inter body.
+   LAYOUT: burgundy header band with figures left and bottle right; basket, catalogue, ledger below. */
+:root{color-scheme:light dark;--bg:light-dark(#fbf7f7,#170b0f);--paper:light-dark(#fff,#231419);--ink:light-dark(#22121a,#f3e8eb);--mut:light-dark(#76606a,#b49aa3);--line:light-dark(#ead9de,#3b2530);--wine:#5e1428;--wine2:light-dark(#7d1d37,#c45473);--amber:#e3a72f;--ok:light-dark(#2f6b3a,#7fc48c);--bad:light-dark(#a3242f,#ff8a8a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:32px;margin-bottom:6px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--wine);color:#fbeef1}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:center}
+.hero h1{font-size:clamp(34px,5vw,52px)}
+.big{font:700 clamp(48px,9vw,96px)/1 Inter,sans-serif;letter-spacing:-.03em;margin:18px 0 4px;font-variant-numeric:tabular-nums}
+.sub{color:#e9c9d1;font-size:17px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#ffffff26;margin-top:26px;border-radius:10px;overflow:hidden}
+.kpis div{background:#4c0f20;padding:12px 14px}.kpis b{display:block;font-size:20px;white-space:nowrap}.kpis span{font-size:13px;color:#e0b7c2}
+.fig{position:relative;min-height:380px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.sec{display:grid;gap:14px}.lead{color:var(--mut);margin:0 0 8px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:clamp(14px,2vw,22px)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grow{flex:1}
+input,select,button{font:inherit;font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:0 12px}
+button{cursor:pointer;font-weight:600}
+button.pri{background:var(--wine2);color:#fff;border-color:transparent}
+button.ghost{background:transparent}
+button.sm{min-height:36px;padding:0 10px;font-size:14px}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.chips button{flex:none;min-height:36px;font-size:14px;font-weight:500;border-radius:99px}
+.chips button[aria-pressed=true]{background:var(--wine2);color:#fff;border-color:transparent}
+table{width:100%;border-collapse:collapse}
+th{font-size:13px;color:var(--mut);font-weight:500;text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.nm{font-weight:600}.meta{font-size:13px;color:var(--mut)}
+s{color:var(--mut);font-size:13px;margin-right:6px}
+a{color:var(--wine2)}
+.act{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.qty{display:inline-flex;align-items:center;gap:4px}.qty button{min-height:32px;width:32px;padding:0}
+.tot td{font-weight:700;border-bottom:0}
+.pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--line);color:var(--ink);white-space:nowrap}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+.empty{color:var(--mut);padding:18px 0;text-align:center}
+.note{font-size:13px;color:var(--mut)}
+.status{font-size:14px;color:#e9c9d1;margin-top:10px;min-height:1.2em}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.scroll{overflow-x:auto}
+@media(max-width:860px){.hero,.cols{grid-template-columns:minmax(0,1fr)}.fig{min-height:300px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mut);font-size:13px;white-space:normal}.stack td:empty{display:none}.act{justify-content:flex-start}}
+#gate{position:fixed;inset:0;background:#2a0710e6;display:grid;place-items:center;padding:16px;z-index:9}
+#gate[hidden]{display:none}#gate .card{max-width:480px;width:100%}#gate h2{color:var(--wine2)}
+@media(prefers-reduced-motion:no-preference){#liq{transition:y .9s ease,height .9s ease}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header class="band top"><div class="wrap hero">
+  <div>
+    <h1>The Bottle Fund</h1>
+    <div class="big" id="bal">€ –</div>
+    <div class="sub" id="balSub">in the pot</div>
+    <div class="kpis">
+      <div><b id="kSaved">–</b><span>Saved in total</span></div>
+      <div><b id="kSpent">–</b><span>Spent on bottles</span></div>
+      <div><b id="kBasket">–</b><span id="kBasketL">This month's basket</span></div>
+      <div><b id="kMonthly">–</b><span>Going in each month</span></div>
+    </div>
+    <div class="status" id="status">Connecting to the shared pot…</div>
+  </div>
+  <div class="fig"><svg id="bottle" role="img" aria-label="Bottle showing savings against basket cost"></svg></div>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap sec">
+  <div class="row"><div class="grow"><h2>The basket</h2><p class="lead">What we're buying this month. Tick bottles off once they're bought; the cost leaves the pot.</p></div>
+    <label class="row">Month <input type="month" id="month"></label></div>
+  <div class="card scroll"><table class="stack"><thead><tr><th>Bottle</th><th>Who wants it</th><th class="num">Price</th><th>Qty</th><th class="num">Subtotal</th><th></th></tr></thead><tbody id="basket"></tbody></table></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap sec">
+  <h2>Wishlist</h2><p class="lead">Bottles we'd like at some point. Move one into the basket when the pot allows.</p>
+  <div class="card scroll"><table class="stack"><thead><tr><th>Bottle</th><th>Who wants it</th><th class="num">Price</th><th></th></tr></thead><tbody id="wish"></tbody></table></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap sec">
+  <h2>Gall &amp; Gall prices</h2><p class="lead" id="catLead">Catalogue not loaded yet.</p>
+  <div class="card sec">
+    <div class="row"><input id="q" class="grow" placeholder="Search bottles, e.g. Laphroaig, Rioja" aria-label="Search">
+      <select id="sort" aria-label="Sort"><option value="name">A–Z</option><option value="asc">Cheapest first</option><option value="desc">Priciest first</option><option value="deal">Deals first</option></select></div>
+    <div class="chips" id="cats"></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Bottle</th><th>Type</th><th class="num">Price</th><th></th></tr></thead><tbody id="cat"></tbody></table></div>
+    <button class="ghost" id="more" hidden>Show all</button>
+  </div>
+  <details class="card"><summary>Add a bottle that isn't in the list</summary>
+    <form id="custom" class="row" style="margin-top:8px">
+      <input id="cName" class="grow" placeholder="Name" required aria-label="Name">
+      <input id="cPrice" type="number" step="0.01" min="0" placeholder="Price €" required style="width:120px" aria-label="Price">
+      <input id="cUrl" type="url" placeholder="Link (optional)" class="grow" aria-label="Link">
+      <button class="pri">Add to wishlist</button>
+    </form></details>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap cols">
+  <div class="sec">
+    <h2>Deposits</h2><p class="lead">Who put what in, and when.</p>
+    <div class="card sec">
+      <button class="pri" id="both">Log this month for both</button>
+      <form id="dep" class="row">
+        <select id="dWho" aria-label="Who"></select>
+        <input id="dAmt" type="number" step="0.01" placeholder="€" required style="width:110px" aria-label="Amount">
+        <input id="dDate" type="date" required aria-label="Date">
+        <input id="dNote" class="grow" placeholder="Note" aria-label="Note">
+        <button>Add</button>
+      </form>
+      <div id="per" class="row"></div>
+    </div>
+  </div>
+  <div class="sec">
+    <h2>Ledger</h2><p class="lead">Money in and bottles out, newest first.</p>
+    <div class="card scroll"><table><tbody id="ledger"></tbody></table></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <details class="card"><summary>Names and monthly amounts</summary>
+    <form id="set" class="row" style="margin-top:8px">
+      <input id="n0" placeholder="Name 1" aria-label="Name 1"><input id="m0" type="number" step="0.01" style="width:110px" aria-label="Monthly amount 1">
+      <input id="n1" placeholder="Name 2" aria-label="Name 2"><input id="m1" type="number" step="0.01" style="width:110px" aria-label="Monthly amount 2">
+      <button class="pri">Save</button>
+    </form>
+    <p class="note">Everything here is shared between everyone who has the access key. Each change is saved as a commit in a private GitHub repo, so nothing is ever lost. Prices are a snapshot from gall.nl and can change in store.</p>
+    <button class="ghost sm" id="forget">Forget the access key on this device</button>
+  </details>
+</div></section>
+</main>
+<div id="gate" hidden><form class="card sec" id="gateF">
+  <h2>Unlock the fund</h2>
+  <p>Paste the access key once on this device. It stays on this device only.</p>
+  <input id="tok" type="password" autocomplete="off" placeholder="github_pat_…" aria-label="Access key" required>
+  <button class="pri">Unlock</button>
+  <p class="note" id="gateMsg"></p>
+</form></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>'€ '+(Number(n)||0).toLocaleString('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pad=n=>String(n).padStart(2,'0');
+const now=new Date();const today=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+const thisMonth=today.slice(0,7);
+const safeUrl=u=>/^https:\/\//.test(u||'')?u:'';
+const monthName=m=>{const [y,mo]=m.split('-');return new Date(+y,+mo-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
+
+let items=[],deps=[],cat={items:[],updated:''},S={names:['Pepijn','Ruben'],monthly:[40,40]};
+let month=thisMonth,filt='All',showAll=false,armed=null;
+$('month').value=month;$('dDate').value=today;
+
+const who=i=>esc(S.names[i]||'?');
+const totals=()=>{const saved=deps.reduce((a,d)=>a+(+d.amount||0),0);const spent=items.filter(i=>i.status==='bought').reduce((a,i)=>a+(+i.paid||0),0);
+  const basket=items.filter(i=>i.status==='planned'&&i.month===month).reduce((a,i)=>a+(+i.price||0)*(+i.qty||1),0);return{saved,spent,basket,bal:saved-spent}};
+
+function drawBottle(){const s=$('bottle'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;const t=totals();
+  const bh=Math.min(H-20,W*1.9),bw=bh*.42,x=(W-bw)/2,y=(H-bh)/2;const neck=bw*.32,sh=bh*.38,body=y+sh;
+  const l=x+bw/2-neck/2,r=l+neck,nb=y+bh*.2,B=y+bh;
+  const P=`M${l},${y} H${r} V${nb} C${r},${nb+bh*.08} ${x+bw},${body-bh*.1} ${x+bw},${body} V${B-14} Q${x+bw},${B} ${x+bw-14},${B} H${x+14} Q${x},${B} ${x},${B-14} V${body} C${x},${body-bh*.1} ${l},${nb+bh*.08} ${l},${nb} Z`;
+  const max=Math.max(t.bal,t.basket,50)*1.15,top=body,bot=y+bh,fh=Math.max(0,Math.min(1,t.bal/max))*(bot-top);
+  const my=bot-Math.min(1,t.basket/max)*(bot-top);const ok=t.bal>=t.basket;
+  s.innerHTML=`<defs><clipPath id="cp"><path d="${P}"/></clipPath><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#b9781a"/><stop offset=".45" stop-color="#e9b347"/><stop offset="1" stop-color="#a86812"/></linearGradient></defs>
+  <ellipse cx="${W/2}" cy="${bot+6}" rx="${bw*.6}" ry="8" fill="#00000040"/>
+  <path d="${P}" fill="#ffffff14" stroke="#f3d6de" stroke-width="2"/>
+  <g clip-path="url(#cp)"><rect id="liq" x="${x}" y="${bot-fh}" width="${bw}" height="${fh}" fill="url(#lg)"/>
+  <rect x="${x+bw*.12}" y="${top}" width="${bw*.08}" height="${bot-top-20}" rx="${bw*.04}" fill="#ffffff30"/></g>
+  <rect x="${x+bw/2-neck/2-3}" y="${y-8}" width="${neck+6}" height="16" rx="3" fill="#2a0710"/>
+  <rect x="${x+bw*.12}" y="${top+(bot-top)*.38}" width="${bw*.76}" height="${(bot-top)*.26}" rx="4" fill="#fbf2f4"/>
+  <text x="${W/2}" y="${top+(bot-top)*.47}" text-anchor="middle" font-family="DM Serif Display,serif" font-size="${Math.max(13,bw*.11)}" fill="#5e1428">The Fund</text>
+  <text x="${W/2}" y="${top+(bot-top)*.56}" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="${Math.max(13,bw*.1)}" fill="#5e1428">${esc(eur(t.bal))}</text>
+  ${t.basket>0?`<line x1="${x-10}" x2="${x+bw+10}" y1="${my}" y2="${my}" stroke="${ok?'#ffffff':'#ff9aa8'}" stroke-width="2" stroke-dasharray="6 4"/>
+  ${W>380?`<text x="${x+bw+16}" y="${my+5}" font-family="Inter,sans-serif" font-size="13" fill="#fbeef1">Basket ${esc(eur(t.basket))}</text>`:''}`:''}`;}
+const ro=new ResizeObserver(drawBottle);ro.observe($('bottle'));
+
+function render(){const t=totals();
+  $('bal').textContent=eur(t.bal);
+  const left=t.bal-t.basket;
+  $('balSub').textContent=t.basket?(left>=0?`in the pot. After ${monthName(month)}'s basket: ${eur(left)} left.`:`in the pot. ${monthName(month)}'s basket is ${eur(-left)} short.`):'in the pot. Nothing in the basket yet.';
+  $('kSaved').textContent=eur(t.saved);$('kSpent').textContent=eur(t.spent);$('kBasket').textContent=eur(t.basket);
+  $('kBasketL').textContent=monthName(month)+' basket';$('kMonthly').textContent=eur((+S.monthly[0]||0)+(+S.monthly[1]||0));
+  $('dWho').innerHTML=[0,1].map(i=>`<option value="${i}">${who(i)}</option>`).join('');
+  $('both').textContent=`Log ${monthName(thisMonth)} for both (${eur((+S.monthly[0]||0)+(+S.monthly[1]||0))})`;
+  ['n0','n1'].forEach((k,i)=>{if(document.activeElement!==$(k))$(k).value=S.names[i]||''});['m0','m1'].forEach((k,i)=>{if(document.activeElement!==$(k))$(k).value=S.monthly[i]??''});
+  const whoSel=i=>`<select data-who="${esc(i.id)}" aria-label="Who wants it" style="min-height:36px;font-size:14px">${['both',0,1].map(v=>`<option value="${v}" ${String(i.by??'both')===String(v)?'selected':''}>${v==='both'?'Both':who(v)}</option>`).join('')}</select>`;
+  const name=i=>`<div class="nm">${safeUrl(i.url)?`<a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.name)}</a>`:esc(i.name)}</div><div class="meta">${esc([i.cat,i.vol].filter(Boolean).join(' · '))}</div>`;
+  const del=i=>`<button class="sm ghost" data-del="${esc(i.id)}">${armed===i.id?'Sure?':'Remove'}</button>`;
+  const bk=items.filter(i=>i.month===month&&(i.status==='planned'||i.status==='bought'));
+  $('basket').innerHTML=bk.length?bk.map(i=>`<tr><td>${name(i)}${i.status==='bought'?` <span class="pill">Bought ${esc(i.boughtOn||'')}</span>`:''}</td><td>${whoSel(i)}</td><td class="num">${eur(i.price)}</td>
+    <td>${i.status==='bought'?esc(i.qty||1):`<span class="qty"><button data-q="${esc(i.id)}" data-d="-1" aria-label="Fewer">−</button>${esc(i.qty||1)}<button data-q="${esc(i.id)}" data-d="1" aria-label="More">+</button></span>`}</td>
+    <td class="num">${eur(i.status==='bought'?i.paid:(+i.price||0)*(+i.qty||1))}</td>
+    <td><div class="act">${i.status==='bought'?`<button class="sm ghost" data-st="${esc(i.id)}" data-to="planned">Undo</button>`:`<button class="sm pri" data-st="${esc(i.id)}" data-to="bought">Bought</button><button class="sm ghost" data-st="${esc(i.id)}" data-to="wish">To wishlist</button>`}${del(i)}</div></td></tr>`).join('')
+    +`<tr class="tot"><td>Still to buy</td><td></td><td></td><td></td><td class="num">${eur(t.basket)}</td><td class="num ${t.bal-t.basket>=0?'pos':'neg'}">${t.bal-t.basket>=0?'Fits':'Short '+eur(t.basket-t.bal)}</td></tr>`
+    :`<tr><td colspan="6" class="empty">Nothing planned for ${esc(monthName(month))}. Add bottles from the wishlist or the price list below.</td></tr>`;
+  const wl=items.filter(i=>i.status==='wish');
+  $('wish').innerHTML=wl.length?wl.map(i=>`<tr><td>${name(i)}</td><td>${whoSel(i)}</td><td class="num">${eur(i.price)}</td><td><div class="act"><button class="sm pri" data-st="${esc(i.id)}" data-to="planned">Into ${esc(monthName(month).split(' ')[0])}</button>${del(i)}</div></td></tr>`).join('')
+    :`<tr><td colspan="4" class="empty">The wishlist is empty. Use “Wish” in the price list to add one.</td></tr>`;
+  renderCat();
+  const per=[0,1].map(k=>deps.filter(d=>+d.who===k).reduce((a,d)=>a+(+d.amount||0),0));
+  $('per').innerHTML=[0,1].map(k=>`<span class="pill" style="font-size:14px;padding:4px 12px">${who(k)}: ${esc(eur(per[k]))}</span>`).join('');
+  const led=[...deps.map(d=>({d:d.date,t:`${who(+d.who)} put in`+(d.note?` · ${esc(d.note)}`:''),a:+d.amount,id:d.id,dep:1})),
+    ...items.filter(i=>i.status==='bought').map(i=>({d:i.boughtOn,t:`Bought ${esc(i.name)}${(i.qty||1)>1?' ×'+esc(i.qty):''}`,a:-(+i.paid||0)}))].sort((a,b)=>String(b.d).localeCompare(String(a.d)));
+  $('ledger').innerHTML=led.length?led.map(l=>`<tr><td class="meta" style="white-space:nowrap">${esc(l.d)}</td><td>${l.t}</td><td class="num ${l.a>=0?'pos':'neg'}">${l.a>=0?'+':'−'}${esc(eur(Math.abs(l.a)))}</td><td>${l.dep?`<button class="sm ghost" data-dd="${esc(l.id)}">${armed===l.id?'Sure?':'×'}</button>`:''}</td></tr>`).join(''):`<tr><td class="empty">No money in yet. Log the first deposits on the left.</td></tr>`;
+  drawBottle();}
+
+function renderCat(){const cats=['All',...new Set(cat.items.map(c=>c.cat))];
+  $('cats').innerHTML=cats.map(c=>`<button aria-pressed="${c===filt}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+  const q=$('q').value.trim().toLowerCase(),so=$('sort').value;
+  let l=cat.items.filter(c=>(filt==='All'||c.cat===filt)&&(!q||(c.name+' '+c.cat).toLowerCase().includes(q)));
+  l.sort(so==='asc'?(a,b)=>a.price-b.price:so==='desc'?(a,b)=>b.price-a.price:so==='deal'?(a,b)=>((b.was||b.price)-b.price)-((a.was||a.price)-a.price):(a,b)=>a.name.localeCompare(b.name));
+  $('more').hidden=showAll||l.length<=30;const shown=showAll?l:l.slice(0,30);
+  $('cat').innerHTML=shown.length?shown.map((c,k)=>`<tr><td><div class="nm">${safeUrl(c.url)?`<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a>`:esc(c.name)}</div><div class="meta">${esc(c.vol||'')}</div></td><td>${esc(c.cat)}</td>
+    <td class="num">${c.was?`<s>${esc(eur(c.was))}</s>`:''}${esc(eur(c.price))}</td><td><div class="act"><button class="sm ghost" data-add="${esc(cat.items.indexOf(c))}" data-to="wish">Wish</button><button class="sm pri" data-add="${esc(cat.items.indexOf(c))}" data-to="planned">+ Basket</button></div></td></tr>`).join('')
+    :`<tr><td colspan="4" class="empty">${cat.items.length?'No bottles match that search.':'The price list is empty for now.'}</td></tr>`;
+  $('catLead').textContent=cat.items.length?`${cat.items.length} wines and spirits from gall.nl, prices as of ${cat.updated||'the last update'}. Click a name to open it in the shop.`:'No prices loaded yet.';}
+
+const say=m=>{$('status').textContent=m};
+const REPO='Ingenium-Arcanum/bottle-fund-data',API=`https://api.github.com/repos/${REPO}/contents/data.json`;
+let token='',sha=null,queue=Promise.resolve(),busy=0;
+try{token=localStorage.getItem('bf_token')||''}catch(e){}
+const H=()=>({Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'});
+const b64dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')),c=>c.charCodeAt(0)));
+const b64enc=s=>{const b=new TextEncoder().encode(s);let r='';for(let i=0;i<b.length;i+=8192)r+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(r)};
+const fresh=()=>({settings:{names:['Pepijn','Ruben'],monthly:[40,40]},items:[],deposits:[]});
+let data=fresh();
+function adopt(d){data={...fresh(),...d};items=Array.isArray(data.items)?data.items:[];deps=Array.isArray(data.deposits)?data.deposits:[];
+  const s=data.settings||{};S={names:Array.isArray(s.names)?s.names:S.names,monthly:Array.isArray(s.monthly)?s.monthly:S.monthly};render()}
+async function pull(){const r=await fetch(API+'?t='+Date.now(),{headers:H(),cache:'no-store'});
+  if(r.status===401||r.status===403||r.status===404&&!token)throw{auth:1};
+  if(r.status===404){sha=null;return fresh()}
+  if(!r.ok)throw{net:1};const j=await r.json();sha=j.sha;return JSON.parse(b64dec(j.content))}
+async function push(d,msg){const r=await fetch(API,{method:'PUT',headers:H(),body:JSON.stringify({message:msg,content:b64enc(JSON.stringify(d,null,1)),...(sha?{sha}:{})})});
+  if(r.status===409||r.status===422)return false;if(r.status===401||r.status===403)throw{auth:1};if(!r.ok)throw{net:1};sha=(await r.json()).content.sha;return true}
+// apply a change to the latest data; on conflict re-read and apply again, so two people editing at once never overwrite each other
+function change(fn,msg,ok){const local=structuredClone(data);fn(local);adopt(local);busy++;
+  queue=queue.then(async()=>{for(let n=0;n<4;n++){const d=await pull();fn(d);if(await push(d,msg)){adopt(d);if(ok)say(ok);return}}throw{net:1}})
+  .catch(e=>{say(e.auth?'The access key was refused. Unlock again.':'Could not save. Check your connection; the change was not kept.');if(e.auth)lock();return pull().then(adopt).catch(()=>{})})
+  .finally(()=>busy--)}
+const nid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+const byId=id=>items.find(x=>x.id===id);
+const upd=(id,patch,msg)=>change(d=>{const i=d.items.find(x=>x.id===id);if(i)Object.assign(i,patch)},msg);
+let db=true;
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.cat){filt=d.cat;showAll=false;renderCat();return}
+  if(d.add!==undefined){const c=cat.items[+d.add];if(!c)return;const it={id:nid(),name:c.name,cat:c.cat||'',vol:c.vol||'',price:+c.price,url:c.url||'',qty:1,by:'both',status:d.to,month:d.to==='planned'?month:null,added:today};
+    change(x=>x.items.push(it),`Add ${c.name}`,`${c.name} added to the ${d.to==='planned'?'basket':'wishlist'}.`);return}
+  if(d.q){const i=byId(d.q);if(!i)return;const n=Math.max(1,(+i.qty||1)+(+d.d));if(n!==i.qty)upd(i.id,{qty:n},`${i.name} ×${n}`);return}
+  if(d.st){const i=byId(d.st);if(!i)return;
+    if(d.to==='bought')upd(i.id,{status:'bought',paid:Math.round((+i.price||0)*(+i.qty||1)*100)/100,boughtOn:today},`Bought ${i.name}`);
+    else if(d.to==='planned')upd(i.id,{status:'planned',month:i.status==='wish'?month:(i.month||month),paid:null,boughtOn:null},`Plan ${i.name}`);
+    else upd(i.id,{status:'wish',month:null},`Wishlist ${i.name}`);return}
+  if(d.del||d.dd){const id=d.del||d.dd;if(armed!==id){armed=id;render();setTimeout(()=>{if(armed===id){armed=null;render()}},3000);return}
+    armed=null;if(d.del)change(x=>{x.items=x.items.filter(i=>i.id!==id)},'Remove item');else change(x=>{x.deposits=x.deposits.filter(i=>i.id!==id)},'Remove deposit');return}
+  if(b.id==='more'){showAll=true;renderCat();return}
+  if(b.id==='forget'){try{localStorage.removeItem('bf_token')}catch(e){}token='';lock();return}
+  if(b.id==='both'){const m=S.monthly,add=[0,1].filter(k=>+m[k]>0).map(k=>({id:nid(),who:k,amount:+m[k],date:today,note:monthName(thisMonth)}));
+    change(x=>x.deposits.push(...add),`Deposits ${monthName(thisMonth)}`,'Both deposits logged.')}});
+document.addEventListener('change',e=>{const w=e.target.dataset.who;if(w)upd(w,{by:e.target.value},'Change who wants it')});
+$('q').addEventListener('input',()=>{showAll=false;renderCat()});$('sort').addEventListener('change',renderCat);
+$('month').addEventListener('change',e=>{month=e.target.value||thisMonth;render()});
+$('custom').addEventListener('submit',e=>{e.preventDefault();const it={id:nid(),name:$('cName').value.trim(),cat:'Own pick',vol:'',price:+$('cPrice').value,url:$('cUrl').value.trim(),qty:1,by:'both',status:'wish',month:null,added:today};
+  change(x=>x.items.push(it),`Add ${it.name}`,'Added to the wishlist.');e.target.reset()});
+$('dep').addEventListener('submit',e=>{e.preventDefault();const dp={id:nid(),who:+$('dWho').value,amount:+$('dAmt').value,date:$('dDate').value||today,note:$('dNote').value.trim()};
+  change(x=>x.deposits.push(dp),`Deposit ${S.names[dp.who]} ${dp.amount}`,'Deposit added.');$('dAmt').value='';$('dNote').value=''});
+$('set').addEventListener('submit',e=>{e.preventDefault();const s={names:[$('n0').value.trim()||'Person 1',$('n1').value.trim()||'Person 2'],monthly:[+$('m0').value||0,+$('m1').value||0]};
+  change(x=>{x.settings=s},'Update settings','Saved.')});
+
+function lock(){$('gate').hidden=false;$('tok').focus()}
+$('gateF').addEventListener('submit',async e=>{e.preventDefault();token=$('tok').value.trim();$('gateMsg').textContent='Checking…';
+  try{adopt(await pull());try{localStorage.setItem('bf_token',token)}catch(x){}$('gate').hidden=true;$('tok').value='';say('Synced. Changes reach the other person within about 20 seconds.')}
+  catch(x){$('gateMsg').textContent=x.auth?'That key does not open the fund. Check you copied all of it.':'Could not reach GitHub. Try again.'}});
+async function sync(){if(!token||busy||!$('gate').hidden)return;try{const d=await pull();if(!busy)adopt(d)}catch(e){if(e.auth)lock()}}
+render();
+fetch('prices.json',{cache:'no-cache'}).then(r=>r.json()).then(v=>{cat={items:Array.isArray(v.items)?v.items.filter(c=>c&&c.name&&isFinite(+c.price)):[],updated:String(v.updated||'')};renderCat()}).catch(()=>{$('catLead').textContent='Could not load the price list.'});
+if(token){say('Loading the pot…');pull().then(d=>{adopt(d);say('Synced. Changes reach the other person within about 20 seconds.')}).catch(e=>{if(e.auth)lock();else say('Could not reach GitHub. Showing nothing until it answers.')})}else lock();
+setInterval(sync,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+}
+</script>
+</body>
+</html>
