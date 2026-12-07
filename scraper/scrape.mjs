@@ -8,20 +8,25 @@ import { readFile, writeFile } from 'node:fs/promises';
 const OUT = new URL('../prices.json', import.meta.url);
 const BASE = 'https://www.gall.nl';
 
-// limit: how many bottles to keep per category, in Gall's own order (most popular first).
+// Every non-beer category Gall & Gall sells online, scraped in full.
+// A bottle listed in two categories is kept in the first one here.
 const CATS = [
-  { cat: 'Whisky', path: '/whisky/', limit: Infinity },
-  { cat: 'Rode wijn', path: '/wijn/rode-wijn/', limit: 300 },
-  { cat: 'Witte wijn', path: '/wijn/witte-wijn/', limit: 250 },
-  { cat: 'Rosé', path: '/wijn/rose-wijn/', limit: 80 },
-  { cat: 'Mousserend', path: '/mousserende-wijn/', limit: 120 },
-  { cat: 'Rum', path: '/mixen/rum/', limit: 50 },
-  { cat: 'Gin', path: '/mixen/gin/', limit: 50 },
-  { cat: 'Tequila', path: '/mixen/tequila/', limit: 30 },
-  { cat: 'Cognac & brandy', path: '/cognac-brandy/', limit: 40 },
-  { cat: 'Port & sherry', path: '/port-sherry/', limit: 60 },
-  { cat: 'Likeur', path: '/likeuren/', limit: 40 },
-];
+  { cat: 'Whisky', path: '/whisky/' },
+  { cat: 'Rode wijn', path: '/wijn/rode-wijn/' },
+  { cat: 'Witte wijn', path: '/wijn/witte-wijn/' },
+  { cat: 'Rosé', path: '/wijn/rose-wijn/' },
+  { cat: 'Mousserend', path: '/mousserende-wijn/' },
+  { cat: 'Dessertwijn', path: '/wijn/dessertwijn/' },
+  { cat: 'Port & sherry', path: '/port-sherry/' },
+  { cat: 'Rum', path: '/mixen/rum/' },
+  { cat: 'Wodka', path: '/mixen/wodka/' },
+  { cat: 'Gin', path: '/mixen/gin/' },
+  { cat: 'Tequila', path: '/mixen/tequila/' },
+  { cat: 'Vermout', path: '/mixen/vermout/' },
+  { cat: 'Cognac & brandy', path: '/cognac-brandy/' },
+  { cat: 'Likeur', path: '/likeuren/' },
+  { cat: 'Jenever & bitter', path: '/jenever-bitter-en-vieux/' },
+].map(c => ({ limit: 1e9, ...c }));
 
 const SKIP_NAME = /(\s\+\s|geschenk|giftpack|gift box|met glas|glazen|cadeau|verpakking|alcoholvrij|alcohol free|0[.,]0\s*%|\b0[.,]0\b|proefpakket|tasting)/i;
 const SKIP_SUB = /glaswerk|kant en klaar|alcoholvrij/i;
@@ -37,7 +42,9 @@ const STYLES = {
   'Port & sherry': [[/aged tawny/i, 'Aged tawny port'], [/colheita/i, 'Colheita port'], [/late bottled/i, 'LBV port'], [/vintage/i, 'Vintage port'], [/white|witte/i, 'White port'], [/^tawny$/i, 'Tawny port'], [/^ruby$/i, 'Ruby port'],
     [/fino|manzanilla/i, 'Fino & manzanilla'], [/amontillado|palo cortado|oloroso/i, 'Amontillado & oloroso'], [/pedro x/i, 'Pedro Ximénez'], [/^medium$|^cream/i, 'Medium & cream sherry'], [/madeira/i, 'Madeira']],
   'Mousserend': [[/champagne/i, 'Champagne'], [/cava/i, 'Cava'], [/prosecco/i, 'Prosecco'], [/cr[eé]mant/i, 'Crémant'], [/cap classique/i, 'Cap Classique'], [/franciacorta/i, 'Franciacorta'], [/sekt/i, 'Sekt'], [/frizzante|lambrusco/i, 'Frizzante & Lambrusco'], [/pet nat/i, 'Pét-nat']],
-  'Likeur': [[/cream/i, 'Cream'], [/koffie/i, 'Coffee'], [/chocola/i, 'Chocolate'], [/noten/i, 'Nut'], [/limoncello|passimoncello/i, 'Limoncello'], [/drop/i, 'Liquorice'], [/anijs|sambuca|ouzo|raki|absint/i, 'Anise'],
+  'Wodka': [[/flavoured/i, 'Flavoured vodka'], [/^wodka$|^vodka$/i, 'Classic vodka']],
+  'Jenever & bitter': [[/jonge/i, 'Young jenever'], [/oude|korenwijn/i, 'Old jenever & korenwijn'], [/vieux/i, 'Vieux'], [/berenburg/i, 'Berenburg'], [/advocaat/i, 'Advocaat'], [/bitter|kruiden/i, 'Bitters'], [/vrucht|brandewijn|citroen|bessen/i, 'Fruit jenever & brandewijn'], [/^jenever$/i, 'Jenever']],
+  'Likeur': [[/cream/i, 'Cream'], [/koffie/i, 'Coffee'], [/chocola/i, 'Chocolate'], [/amaretto|noten/i, 'Amaretto & nut'], [/limoncello|passimoncello/i, 'Limoncello'], [/drop/i, 'Liquorice'], [/anijs|sambuca|ouzo|raki|absint/i, 'Anise'],
     [/fruit|kersen|vruchten/i, 'Fruit'], [/kruiden|gember|bitter|amaro|aperitief/i, 'Herbal & bitter'], [/vanille|caramel|honing/i, 'Vanilla, caramel & honey'], [/whisky|cognac|rum/i, 'Spirit-based'], [/mix/i, 'For mixing']],
 };
 const styleOf = (cat, label) => (STYLES[cat] || []).find(([re]) => re.test(label))?.[1] || '';
@@ -69,7 +76,7 @@ async function readCategory({ path, limit }) {
     };
   });
   const seen = new Map();
-  for (let start = 0; start < 3000 && seen.size < limit * 1.6; start += 120) {
+  for (let start = 0; start < 8000 && seen.size < limit * 1.6; start += 120) {
     const res = await fetch(`${path}?sz=120&start=${start}`, { credentials: 'include' });
     if (!res.ok) throw new Error(`HTTP ${res.status} for ${path} start=${start}`);
     const tiles = parse(new DOMParser().parseFromString(await res.text(), 'text/html'));
@@ -113,7 +120,7 @@ const browser = await chromium.launch({ channel: process.env.PW_CHANNEL || 'chro
 const ctx = await browser.newContext({ locale: 'nl-NL', timezoneId: 'Europe/Amsterdam', viewport: { width: 1366, height: 900 } });
 const page = await ctx.newPage();
 
-const items = [], report = [];
+const items = [], report = [], taken = new Set();
 let fresh = 0;
 for (const c of CATS) {
   const prev = old.items.filter(i => i.cat === c.cat);
@@ -128,8 +135,8 @@ for (const c of CATS) {
   }
   // Never let a blocked or broken page wipe a category: keep the old list unless the new one looks complete.
   const ok = got.length >= Math.min(5, prev.length || 5) && got.length >= Math.floor(prev.length * 0.5);
-  if (ok) { items.push(...got); fresh++; report.push(`${c.cat}: ${got.length}`); }
-  else { items.push(...prev); report.push(`${c.cat}: kept ${prev.length} old (${err || `only ${got.length} found`})`); }
+  if (ok) { got = got.filter(i => !taken.has(i.url)); got.forEach(i => taken.add(i.url)); items.push(...got); fresh++; report.push(`${c.cat}: ${got.length}`); }
+  else { prev.forEach(i => taken.add(i.url)); items.push(...prev); report.push(`${c.cat}: kept ${prev.length} old (${err || `only ${got.length} found`})`); }
 }
 await browser.close();
 

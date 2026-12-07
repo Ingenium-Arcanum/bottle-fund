@@ -288,12 +288,13 @@ const TASTE=Object.fromEntries(Object.entries(TP).map(([k,v])=>[k,v[0]]));
 const TASTED=['Whisky','Rode wijn','Witte wijn','Rosé'];
 const LAND={'Noord-Macedonië':'North Macedonia','Hongarije':'Hungary','Griekenland':'Greece','Libanon':'Lebanon','Roemenië':'Romania','Georgië':'Georgia','Moldavië':'Moldova','Slovenië':'Slovenia','Kroatië':'Croatia','Bulgarije':'Bulgaria','Verenigd Koninkrijk':'United Kingdom','Luxemburg':'Luxembourg','Turkije':'Turkey','Argentinië':'Argentina','Chili':'Chile','Uruguay':'Uruguay','Portugal':'Portugal','Wales':'Wales','China':'China','Schotland':'Scotland','Ierland':'Ireland','Verenigde Staten':'USA','Nederland':'Netherlands','Duitsland':'Germany','Frankrijk':'France','België':'Belgium','Zuid-Afrika':'South Africa','Australië':'Australia','Zweden':'Sweden','Engeland':'England','Zwitserland':'Switzerland','Oostenrijk':'Austria','Denemarken':'Denmark','Spanje':'Spain','Italië':'Italy','Nieuw-Zeeland':'New Zealand','Finland':'Finland','IJsland':'Iceland','Tsjechië':'Czechia','Israël':'Israel','Mexico':'Mexico'};
 const tl=t=>TASTE[t]||t,ll=c=>LAND[c]||c;
-let taste='All',land='';const WINES=['Rode wijn','Witte wijn','Rosé','Mousserend','Port & sherry'];
+let taste='All',land='';const WINES=['Rode wijn','Witte wijn','Rosé','Mousserend','Dessertwijn','Port & sherry','Vermout'];
 function renderCat(){const cats=['All',...new Set(cat.items.map(c=>c.cat))];
   $('cats').innerHTML=cats.map(c=>`<button aria-pressed="${c===filt}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
   const wh=filt==='Whisky',byLand=wh||WINES.includes(filt);$('whF').hidden=!byLand;
   // taste profiles for whisky and still wine, styles for everything else
-  const field=TASTED.includes(filt)?'taste':'style',fc={};
+  const inCat=cat.items.filter(c=>c.cat===filt),nT=inCat.filter(c=>c.taste).length,nS=inCat.filter(c=>c.style).length;
+  const field=TASTED.includes(filt)||nT>nS?'taste':'style',fc={};
   if(filt!=='All')cat.items.forEach(c=>{if(c.cat===filt&&c[field])fc[c[field]]=(fc[c[field]]||0)+1});
   const fv=Object.entries(fc).sort((a,b)=>b[1]-a[1]);if(taste!=='All'&&!fc[taste])taste='All';
   $('tastes').hidden=fv.length<2;
