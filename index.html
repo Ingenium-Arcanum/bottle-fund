@@ -53,6 +53,9 @@ a{color:var(--wine2)}
 .act{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
 .qty{display:inline-flex;align-items:center;gap:4px}.qty button{min-height:32px;width:32px;padding:0}
 .tot td{font-weight:700;border-bottom:0}
+.flags{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;margin-top:4px}
+.pill.deal{background:var(--amber);color:#2a1700}.pill.down{background:light-dark(#dfe9dc,#21352a);color:var(--ok)}.pill.up{background:light-dark(#f6dede,#3a1c20);color:var(--bad)}
+.deals{background:light-dark(#fdf3dc,#3a2c10);border-radius:8px;padding:10px 12px}
 .pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--line);color:var(--ink);white-space:nowrap}
 .pos{color:var(--ok)}.neg{color:var(--bad)}
 .empty{color:var(--mut);padding:18px 0;text-align:center}
@@ -180,13 +183,15 @@ const thisMonth=today.slice(0,7);
 const safeUrl=u=>/^https:\/\//.test(u||'')?u:'';
 const monthName=m=>{const [y,mo]=m.split('-');return new Date(+y,+mo-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 
-let items=[],deps=[],cat={items:[],updated:''},S={names:['Pepijn','Ruben'],monthly:[40,40]};
+let items=[],deps=[],cat={items:[],updated:''},byUrl=new Map(),S={names:['Pepijn','Ruben'],monthly:[40,40]};
 let month=thisMonth,filt='All',showAll=false,armed=null;
 $('month').value=month;$('dDate').value=today;
 
 const who=i=>esc(S.names[i]||'?');
+const live=i=>i.url?byUrl.get(i.url):null;
+const lp=i=>i.status!=='bought'&&live(i)?+live(i).price:(+i.price||0);
 const totals=()=>{const saved=deps.reduce((a,d)=>a+(+d.amount||0),0);const spent=items.filter(i=>i.status==='bought').reduce((a,i)=>a+(+i.paid||0),0);
-  const basket=items.filter(i=>i.status==='planned'&&i.month===month).reduce((a,i)=>a+(+i.price||0)*(+i.qty||1),0);return{saved,spent,basket,bal:saved-spent}};
+  const basket=items.filter(i=>i.status==='planned'&&i.month===month).reduce((a,i)=>a+lp(i)*(+i.qty||1),0);return{saved,spent,basket,bal:saved-spent}};
 
 function drawBottle(){const s=$('bottle'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;const t=totals();
   const bh=Math.min(H-20,W*1.9),bw=bh*.42,x=(W-bw)/2,y=(H-bh)/2;const neck=bw*.32,sh=bh*.38,body=y+sh;
@@ -219,18 +224,28 @@ function render(){const t=totals();
   const whoSel=i=>`<select data-who="${esc(i.id)}" aria-label="Who wants it" style="min-height:36px;font-size:14px">${['both',0,1].map(v=>`<option value="${v}" ${String(i.by??'both')===String(v)?'selected':''}>${v==='both'?'Both':who(v)}</option>`).join('')}</select>`;
   const name=i=>`<div class="nm">${safeUrl(i.url)?`<a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.name)}</a>`:esc(i.name)}</div><div class="meta">${esc([i.cat,i.vol].filter(Boolean).join(' · '))}</div>`;
   const del=i=>`<button class="sm ghost" data-del="${esc(i.id)}">${armed===i.id?'Sure?':'Remove'}</button>`;
+  // price cell: today's Gall price, with what changed since the bottle was added
+  const priceCell=(i,amt)=>{if(i.status==='bought')return `<td class="num">${eur(i.price)}</td>`;const c=live(i),now=lp(i),d=now-(+i.price||0),f=[];
+    if(c&&c.was&&c.was>now)f.push(`<span class="pill deal">Offer −${esc(eur(c.was-now))}</span>`);
+    if(c&&Math.abs(d)>=0.01)f.push(`<span class="pill ${d<0?'down':'up'}">${d<0?'↓':'↑'} ${esc(eur(Math.abs(d)))} since added</span>`);
+    if(c&&c.soldOut)f.push('<span class="pill up">Sold out online</span>');
+    if(i.url&&!c&&cat.items.length&&/gall\.nl/.test(i.url))f.push('<span class="pill">Not in this week’s list</span>');
+    return `<td class="num">${eur(amt??now)}${f.length?`<div class="flags">${f.join('')}</div>`:''}</td>`};
   const bk=items.filter(i=>i.month===month&&(i.status==='planned'||i.status==='bought'));
-  $('basket').innerHTML=bk.length?bk.map(i=>`<tr><td>${name(i)}${i.status==='bought'?` <span class="pill">Bought ${esc(i.boughtOn||'')}</span>`:''}</td><td>${whoSel(i)}</td><td class="num">${eur(i.price)}</td>
+  $('basket').innerHTML=bk.length?bk.map(i=>`<tr><td>${name(i)}${i.status==='bought'?` <span class="pill">Bought ${esc(i.boughtOn||'')}</span>`:''}</td><td>${whoSel(i)}</td>${priceCell(i)}
     <td>${i.status==='bought'?esc(i.qty||1):`<span class="qty"><button data-q="${esc(i.id)}" data-d="-1" aria-label="Fewer">−</button>${esc(i.qty||1)}<button data-q="${esc(i.id)}" data-d="1" aria-label="More">+</button></span>`}</td>
-    <td class="num">${eur(i.status==='bought'?i.paid:(+i.price||0)*(+i.qty||1))}</td>
+    <td class="num">${eur(i.status==='bought'?i.paid:lp(i)*(+i.qty||1))}</td>
     <td><div class="act">${i.status==='bought'?`<button class="sm ghost" data-st="${esc(i.id)}" data-to="planned">Undo</button>`:`<button class="sm pri" data-st="${esc(i.id)}" data-to="bought">Bought</button><button class="sm ghost" data-st="${esc(i.id)}" data-to="wish">To wishlist</button>`}${del(i)}</div></td></tr>`).join('')
     +`<tr class="tot"><td>Still to buy</td><td></td><td></td><td></td><td class="num">${eur(t.basket)}</td><td class="num ${t.bal-t.basket>=0?'pos':'neg'}">${t.bal-t.basket>=0?'Fits':'Short '+eur(t.basket-t.bal)}</td></tr>`
     :`<tr><td colspan="6" class="empty">Nothing planned for ${esc(monthName(month))}. Add bottles from the wishlist or the price list below.</td></tr>`;
   const wl=items.filter(i=>i.status==='wish');
-  const mon=(+S.monthly[0]||0)+(+S.monthly[1]||0),free=Math.max(0,t.bal-t.basket),cost=i=>(+i.price||0)*(+i.qty||1);
+  const mon=(+S.monthly[0]||0)+(+S.monthly[1]||0),free=Math.max(0,t.bal-t.basket),cost=i=>lp(i)*(+i.qty||1);
   const wlT=wl.reduce((a,i)=>a+cost(i),0);let cum=0;
   const when=c=>c<=free+0.005?'<span class="pos">Now</span>':mon>0?`In ~${Math.ceil((c-free)/mon)} mo`:'—';
   const rowsW=wl.map(i=>{cum+=cost(i);return{i,cum}});
+  const offers=[...wl,...items.filter(i=>i.status==='planned'&&i.month===month)].filter(i=>{const c=live(i);return c&&c.was&&c.was>c.price});
+  const saveT=offers.reduce((a,i)=>a+(live(i).was-live(i).price)*(+i.qty||1),0);
+  const dealLine=offers.length?`<div class="deals">On offer at Gall this week: <b>${offers.map(i=>esc(i.name)).join(', ')}</b>, ${esc(eur(saveT))} off in total. Prices as of ${esc(cat.updated)}.</div>`:'';
   if(!wl.length)$('bud').innerHTML=`<div class="meta">Add bottles to the wishlist to see what they'd take from the budget.</div>`;
   else{const need=t.basket+wlT,T=Math.max(t.bal,need,1),pc=v=>(Math.max(0,v)/T*100).toFixed(2)+'%';
     const cov=Math.min(wlT,free),over=Math.max(0,need-Math.max(t.bal,0)),left=Math.max(0,t.bal-need),share=free>0?Math.round(wlT/free*100):null;
@@ -239,9 +254,9 @@ function render(){const t=totals();
       <div style="text-align:right"><div class="meta">Free in the pot after ${esc(monthName(month))}'s basket</div><div class="big2">${esc(eur(free))}</div></div></div>
       <div class="bar" role="img" aria-label="Pot split into basket, wishlist and what is left"><span class="b-bk" style="width:${pc(Math.min(t.basket,Math.max(t.bal,0)))}"></span><span class="b-wl" style="width:${pc(cov)}"></span><span class="b-ov" style="width:${pc(over)}"></span><span class="b-fr" style="width:${pc(left)}"></span></div>
       <div class="leg"><span><i class="b-bk"></i>Basket ${esc(eur(t.basket))}</span><span><i class="b-wl"></i>Wishlist covered ${esc(eur(cov))}</span>${over>0?`<span><i class="b-ov"></i>Short ${esc(eur(over))}</span>`:''}<span><i class="b-fr"></i>Left over ${esc(eur(left))}</span></div>
-      <div>${over>0?`The wishlist is <b>${share!==null?share+'% of':'more than'}</b> what's free. ${fitsN?`You can buy the first ${fitsN} of ${wl.length} now; the rest needs`:`Nothing on it fits yet; all of it needs`} <b>${esc(eur(over))}</b> more${mon>0?`, about <b>${Math.ceil(over/mon)} month${Math.ceil(over/mon)===1?'':'s'}</b> of saving at ${esc(eur(mon))} a month`:''}.`
+      ${dealLine}<div>${over>0?`The wishlist is <b>${share!==null?share+'% of':'more than'}</b> what's free. ${fitsN?`You can buy the first ${fitsN} of ${wl.length} now; the rest needs`:`Nothing on it fits yet; all of it needs`} <b>${esc(eur(over))}</b> more${mon>0?`, about <b>${Math.ceil(over/mon)} month${Math.ceil(over/mon)===1?'':'s'}</b> of saving at ${esc(eur(mon))} a month`:''}.`
         :`Everything on the wishlist fits: it takes <b>${share}%</b> of what's free, leaving ${esc(eur(left))}.`}</div>`}
-  $('wish').innerHTML=wl.length?rowsW.map(({i,cum})=>`<tr><td>${name(i)}</td><td>${whoSel(i)}</td><td class="num">${eur(cost(i))}</td><td class="num">${eur(cum)}</td><td>${when(cum)}</td><td><div class="act"><button class="sm pri" data-st="${esc(i.id)}" data-to="planned">Into ${esc(monthName(month).split(' ')[0])}</button>${del(i)}</div></td></tr>`).join('')
+  $('wish').innerHTML=wl.length?rowsW.map(({i,cum})=>`<tr><td>${name(i)}</td><td>${whoSel(i)}</td>${priceCell(i,cost(i))}<td class="num">${eur(cum)}</td><td>${when(cum)}</td><td><div class="act"><button class="sm pri" data-st="${esc(i.id)}" data-to="planned">Into ${esc(monthName(month).split(' ')[0])}</button>${del(i)}</div></td></tr>`).join('')
     :`<tr><td colspan="6" class="empty">The wishlist is empty. Use “Wish” in the price list to add one.</td></tr>`;
   renderCat();
   const per=[0,1].map(k=>deps.filter(d=>+d.who===k).reduce((a,d)=>a+(+d.amount||0),0));
@@ -252,7 +267,7 @@ function render(){const t=totals();
   drawBottle();}
 
 const TASTE={'Mild & zacht':'Mild & smooth','Vol & rijk':'Full & rich','Krachtig & rokerig':'Bold & smoky','Medium & granig':'Medium & grainy'};
-const LAND={'Schotland':'Scotland','Ierland':'Ireland','Verenigde Staten':'USA','Nederland':'Netherlands','Duitsland':'Germany','Frankrijk':'France','België':'Belgium','Zuid-Afrika':'South Africa','Australië':'Australia','Zweden':'Sweden','Engeland':'England','Zwitserland':'Switzerland','Oostenrijk':'Austria','Denemarken':'Denmark','Spanje':'Spain','Italië':'Italy','Nieuw-Zeeland':'New Zealand','Finland':'Finland','IJsland':'Iceland','Tsjechië':'Czechia','Israël':'Israel','Mexico':'Mexico'};
+const LAND={'Argentinië':'Argentina','Chili':'Chile','Uruguay':'Uruguay','Portugal':'Portugal','Wales':'Wales','China':'China','Schotland':'Scotland','Ierland':'Ireland','Verenigde Staten':'USA','Nederland':'Netherlands','Duitsland':'Germany','Frankrijk':'France','België':'Belgium','Zuid-Afrika':'South Africa','Australië':'Australia','Zweden':'Sweden','Engeland':'England','Zwitserland':'Switzerland','Oostenrijk':'Austria','Denemarken':'Denmark','Spanje':'Spain','Italië':'Italy','Nieuw-Zeeland':'New Zealand','Finland':'Finland','IJsland':'Iceland','Tsjechië':'Czechia','Israël':'Israel','Mexico':'Mexico'};
 const tl=t=>TASTE[t]||t,ll=c=>LAND[c]||c;
 let taste='All',land='';
 function renderCat(){const cats=['All',...new Set(cat.items.map(c=>c.cat))];
@@ -268,7 +283,8 @@ function renderCat(){const cats=['All',...new Set(cat.items.map(c=>c.cat))];
   l.sort(so==='asc'?(a,b)=>a.price-b.price:so==='desc'?(a,b)=>b.price-a.price:so==='deal'?(a,b)=>((b.was||b.price)-b.price)-((a.was||a.price)-a.price):so==='rate'?(a,b)=>(b.rating||0)-(a.rating||0)||a.price-b.price:(a,b)=>a.name.localeCompare(b.name));
   $('catCount').textContent=`${l.length} bottle${l.length===1?'':'s'}`;
   $('more').hidden=showAll||l.length<=30;$('more').textContent=`Show all ${l.length}`;const shown=showAll?l:l.slice(0,30);
-  const meta=c=>[c.vol,c.taste&&tl(c.taste),c.country&&ll(c.country),c.rating&&('★ '+c.rating)].filter(Boolean).join(' · ');
+  const sub=c=>{const t=c.taste||'',lo=t.toLowerCase();return !t||lo.startsWith(c.cat.toLowerCase().split(' ')[0])||lo.startsWith('overig')?'':tl(t)};
+  const meta=c=>[c.vol,sub(c),c.country&&ll(c.country),c.rating&&('★ '+c.rating)].filter(Boolean).join(' · ');
   $('cat').innerHTML=shown.length?shown.map(c=>{const i=esc(cat.items.indexOf(c));return `<tr><td><div class="nm">${safeUrl(c.url)?`<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a>`:esc(c.name)}</div><div class="meta">${esc(meta(c))}${c.soldOut?' · <span class="neg">sold out online</span>':''}</div></td><td>${esc(c.cat)}</td>
     <td class="num">${c.was?`<s>${esc(eur(c.was))}</s>`:''}${esc(eur(c.price))}</td><td><div class="act"><button class="sm ghost" data-add="${i}" data-to="wish">Wish</button><button class="sm pri" data-add="${i}" data-to="planned">+ Basket</button></div></td></tr>`}).join('')
     :`<tr><td colspan="4" class="empty">${cat.items.length?'No bottles match these filters.':'The price list is empty for now.'}</td></tr>`;
@@ -311,7 +327,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
     change(x=>x.items.push(it),`Add ${c.name}`,`${c.name} added to the ${d.to==='planned'?'basket':'wishlist'}.`);return}
   if(d.q){const i=byId(d.q);if(!i)return;const n=Math.max(1,(+i.qty||1)+(+d.d));if(n!==i.qty)upd(i.id,{qty:n},`${i.name} ×${n}`);return}
   if(d.st){const i=byId(d.st);if(!i)return;
-    if(d.to==='bought')upd(i.id,{status:'bought',paid:Math.round((+i.price||0)*(+i.qty||1)*100)/100,boughtOn:today},`Bought ${i.name}`);
+    if(d.to==='bought'){const pr=lp(i);upd(i.id,{status:'bought',price:pr,paid:Math.round(pr*(+i.qty||1)*100)/100,boughtOn:today},`Bought ${i.name}`)}
     else if(d.to==='planned')upd(i.id,{status:'planned',month:i.status==='wish'?month:(i.month||month),paid:null,boughtOn:null},`Plan ${i.name}`);
     else upd(i.id,{status:'wish',month:null},`Wishlist ${i.name}`);return}
   if(d.del||d.dd){const id=d.del||d.dd;if(armed!==id){armed=id;render();setTimeout(()=>{if(armed===id){armed=null;render()}},3000);return}
@@ -336,7 +352,7 @@ $('gateF').addEventListener('submit',async e=>{e.preventDefault();token=$('tok')
   catch(x){$('gateMsg').textContent=x.auth?'That key does not open the fund. Check you copied all of it.':'Could not reach GitHub. Try again.'}});
 async function sync(){if(!token||busy||!$('gate').hidden)return;try{const d=await pull();if(!busy)adopt(d)}catch(e){if(e.auth)lock()}}
 render();
-fetch('prices.json',{cache:'no-cache'}).then(r=>r.json()).then(v=>{cat={items:Array.isArray(v.items)?v.items.filter(c=>c&&c.name&&isFinite(+c.price)):[],updated:String(v.updated||'')};renderCat()}).catch(()=>{$('catLead').textContent='Could not load the price list.'});
+fetch('prices.json',{cache:'no-cache'}).then(r=>r.json()).then(v=>{cat={items:Array.isArray(v.items)?v.items.filter(c=>c&&c.name&&isFinite(+c.price)):[],updated:String(v.updated||'')};byUrl=new Map(cat.items.map(c=>[c.url,c]));render()}).catch(()=>{$('catLead').textContent='Could not load the price list.'});
 if(token){say('Loading the pot…');pull().then(d=>{adopt(d);say('Synced. Changes reach the other person within about 20 seconds.')}).catch(e=>{if(e.auth)lock();else say('Could not reach GitHub. Showing nothing until it answers.')})}else lock();
 setInterval(sync,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 }

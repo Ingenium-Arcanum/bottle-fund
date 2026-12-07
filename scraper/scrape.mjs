@@ -24,7 +24,7 @@ const CATS = [
 ];
 
 const SKIP_NAME = /(\s\+\s|geschenk|giftpack|gift box|met glas|glazen|cadeau|verpakking|alcoholvrij|alcohol free|0[.,]0\s*%|\b0[.,]0\b|proefpakket|tasting)/i;
-const SKIP_SUB = /glaswerk|kant en klaar/i;
+const SKIP_SUB = /glaswerk|kant en klaar|alcoholvrij/i;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // Runs inside the gall.nl page: fetches listing pages and reads each product tile.
