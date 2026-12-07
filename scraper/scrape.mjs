@@ -89,7 +89,8 @@ function clean(raw, { cat, limit }) {
     if (SKIP_NAME.test(x.name) || SKIP_SUB.test(x.sub)) continue;
     const label = x.segs.length >= 3 && !/wijn|whisky/i.test(x.segs[0]) ? x.segs.at(-1) : x.info;
     if (SKIP_STYLE.test(label) || SKIP_STYLE.test(x.segs.join('/'))) continue;
-    const taste = x.profile || (cat === 'Whisky' ? x.sub : '');
+    const WHISKY_TASTES = ['Mild & zacht', 'Vol & rijk', 'Krachtig & rokerig', 'Medium & granig'];
+    const taste = cat === 'Whisky' ? [x.profile, x.sub].find(t => WHISKY_TASTES.includes(t)) || '' : x.profile;
     const style = styleOf(cat, label);
     if (cat === 'Rum' && /likeur/i.test(label)) continue; // liqueurs listed under rum
     const url = new URL(x.href, BASE).href.replace('://gall.nl', '://www.gall.nl');
