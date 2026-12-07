@@ -39,4 +39,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add prices.json
           git commit -m "Refresh Gall & Gall prices"
+          git pull --rebase
           git push
