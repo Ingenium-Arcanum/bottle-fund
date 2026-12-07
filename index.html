@@ -100,8 +100,17 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
   <h2>Gall &amp; Gall prices</h2><p class="lead" id="catLead">Catalogue not loaded yet.</p>
   <div class="card sec">
     <div class="row"><input id="q" class="grow" placeholder="Search bottles, e.g. Laphroaig, Rioja" aria-label="Search">
-      <select id="sort" aria-label="Sort"><option value="name">A–Z</option><option value="asc">Cheapest first</option><option value="desc">Priciest first</option><option value="deal">Deals first</option></select></div>
+      <select id="sort" aria-label="Sort"><option value="name">A–Z</option><option value="asc">Cheapest first</option><option value="desc">Priciest first</option><option value="deal">Deals first</option><option value="rate">Best rated</option></select></div>
     <div class="chips" id="cats"></div>
+    <div class="row" id="whF" hidden>
+      <div class="chips" id="tastes"></div>
+      <select id="country" aria-label="Country"></select>
+    </div>
+    <div class="row">
+      <label class="row">Max € <input id="maxp" type="number" min="0" step="5" style="width:100px" aria-label="Maximum price"></label>
+      <label class="row"><input type="checkbox" id="instock" style="min-height:auto;width:20px;height:20px"> In stock online only</label>
+      <span class="note" id="catCount"></span>
+    </div>
     <div class="scroll"><table class="stack"><thead><tr><th>Bottle</th><th>Type</th><th class="num">Price</th><th></th></tr></thead><tbody id="cat"></tbody></table></div>
     <button class="ghost" id="more" hidden>Show all</button>
   </div>
@@ -142,7 +151,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
       <input id="n1" placeholder="Name 2" aria-label="Name 2"><input id="m1" type="number" step="0.01" style="width:110px" aria-label="Monthly amount 2">
       <button class="pri">Save</button>
     </form>
-    <p class="note">Everything here is shared between everyone who has the access key. Each change is saved as a commit in a private GitHub repo, so nothing is ever lost. Prices are a snapshot from gall.nl and can change in store.</p>
+    <p class="note">Everything here is shared between everyone who has the access key. Each change is saved as a commit in a private GitHub repo, so nothing is ever lost. Prices are a snapshot from gall.nl and can change in store; the whisky list includes bottles sold out online that shops may still have.</p>
     <button class="ghost sm" id="forget">Forget the access key on this device</button>
   </details>
 </div></section>
@@ -223,16 +232,32 @@ function render(){const t=totals();
   $('ledger').innerHTML=led.length?led.map(l=>`<tr><td class="meta" style="white-space:nowrap">${esc(l.d)}</td><td>${l.t}</td><td class="num ${l.a>=0?'pos':'neg'}">${l.a>=0?'+':'−'}${esc(eur(Math.abs(l.a)))}</td><td>${l.dep?`<button class="sm ghost" data-dd="${esc(l.id)}">${armed===l.id?'Sure?':'×'}</button>`:''}</td></tr>`).join(''):`<tr><td class="empty">No money in yet. Log the first deposits on the left.</td></tr>`;
   drawBottle();}
 
+const TASTE={'Mild & zacht':'Mild & smooth','Vol & rijk':'Full & rich','Krachtig & rokerig':'Bold & smoky','Medium & granig':'Medium & grainy'};
+const LAND={'Schotland':'Scotland','Ierland':'Ireland','Verenigde Staten':'USA','Nederland':'Netherlands','Duitsland':'Germany','Frankrijk':'France','België':'Belgium','Zuid-Afrika':'South Africa','Australië':'Australia','Zweden':'Sweden','Engeland':'England','Zwitserland':'Switzerland','Oostenrijk':'Austria','Denemarken':'Denmark','Spanje':'Spain','Italië':'Italy','Nieuw-Zeeland':'New Zealand','Finland':'Finland','IJsland':'Iceland','Tsjechië':'Czechia','Israël':'Israel','Mexico':'Mexico'};
+const tl=t=>TASTE[t]||t,ll=c=>LAND[c]||c;
+let taste='All',land='';
 function renderCat(){const cats=['All',...new Set(cat.items.map(c=>c.cat))];
   $('cats').innerHTML=cats.map(c=>`<button aria-pressed="${c===filt}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
-  const q=$('q').value.trim().toLowerCase(),so=$('sort').value;
-  let l=cat.items.filter(c=>(filt==='All'||c.cat===filt)&&(!q||(c.name+' '+c.cat).toLowerCase().includes(q)));
-  l.sort(so==='asc'?(a,b)=>a.price-b.price:so==='desc'?(a,b)=>b.price-a.price:so==='deal'?(a,b)=>((b.was||b.price)-b.price)-((a.was||a.price)-a.price):(a,b)=>a.name.localeCompare(b.name));
-  $('more').hidden=showAll||l.length<=30;const shown=showAll?l:l.slice(0,30);
-  $('cat').innerHTML=shown.length?shown.map((c,k)=>`<tr><td><div class="nm">${safeUrl(c.url)?`<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a>`:esc(c.name)}</div><div class="meta">${esc(c.vol||'')}</div></td><td>${esc(c.cat)}</td>
-    <td class="num">${c.was?`<s>${esc(eur(c.was))}</s>`:''}${esc(eur(c.price))}</td><td><div class="act"><button class="sm ghost" data-add="${esc(cat.items.indexOf(c))}" data-to="wish">Wish</button><button class="sm pri" data-add="${esc(cat.items.indexOf(c))}" data-to="planned">+ Basket</button></div></td></tr>`).join('')
-    :`<tr><td colspan="4" class="empty">${cat.items.length?'No bottles match that search.':'The price list is empty for now.'}</td></tr>`;
-  $('catLead').textContent=cat.items.length?`${cat.items.length} wines and spirits from gall.nl, prices as of ${cat.updated||'the last update'}. Click a name to open it in the shop.`:'No prices loaded yet.';}
+  const wh=filt==='Whisky';$('whF').hidden=!wh;
+  if(wh){const W=cat.items.filter(c=>c.cat==='Whisky');
+    $('tastes').innerHTML=['All',...Object.keys(TASTE)].map(t=>`<button aria-pressed="${t===taste}" data-taste="${esc(t)}">${esc(t==='All'?'Any taste':tl(t))}</button>`).join('');
+    const cs={};W.forEach(c=>{if(c.country)cs[c.country]=(cs[c.country]||0)+1});
+    $('country').innerHTML=`<option value="">Any country</option>`+Object.entries(cs).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<option value="${esc(c)}" ${c===land?'selected':''}>${esc(ll(c))} (${n})</option>`).join('')}
+  const q=$('q').value.trim().toLowerCase(),so=$('sort').value,mx=+$('maxp').value||0,stock=$('instock').checked;
+  let l=cat.items.filter(c=>(filt==='All'||c.cat===filt)&&(!q||[c.name,c.cat,c.taste,tl(c.taste),c.country,ll(c.country)].join(' ').toLowerCase().includes(q))
+    &&(!mx||c.price<=mx)&&(!stock||!c.soldOut)&&(!wh||((taste==='All'||c.taste===taste)&&(!land||c.country===land))));
+  l.sort(so==='asc'?(a,b)=>a.price-b.price:so==='desc'?(a,b)=>b.price-a.price:so==='deal'?(a,b)=>((b.was||b.price)-b.price)-((a.was||a.price)-a.price):so==='rate'?(a,b)=>(b.rating||0)-(a.rating||0)||a.price-b.price:(a,b)=>a.name.localeCompare(b.name));
+  $('catCount').textContent=`${l.length} bottle${l.length===1?'':'s'}`;
+  $('more').hidden=showAll||l.length<=30;$('more').textContent=`Show all ${l.length}`;const shown=showAll?l:l.slice(0,30);
+  const meta=c=>[c.vol,c.taste&&tl(c.taste),c.country&&ll(c.country),c.rating&&('★ '+c.rating)].filter(Boolean).join(' · ');
+  $('cat').innerHTML=shown.length?shown.map(c=>{const i=esc(cat.items.indexOf(c));return `<tr><td><div class="nm">${safeUrl(c.url)?`<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a>`:esc(c.name)}</div><div class="meta">${esc(meta(c))}${c.soldOut?' · <span class="neg">sold out online</span>':''}</div></td><td>${esc(c.cat)}</td>
+    <td class="num">${c.was?`<s>${esc(eur(c.was))}</s>`:''}${esc(eur(c.price))}</td><td><div class="act"><button class="sm ghost" data-add="${i}" data-to="wish">Wish</button><button class="sm pri" data-add="${i}" data-to="planned">+ Basket</button></div></td></tr>`}).join('')
+    :`<tr><td colspan="4" class="empty">${cat.items.length?'No bottles match these filters.':'The price list is empty for now.'}</td></tr>`;
+  const nw=cat.items.filter(c=>c.cat==='Whisky').length;
+  $('catLead').textContent=cat.items.length?`${cat.items.length} bottles from gall.nl, ${nw} of them whisky. Prices as of ${cat.updated||'the last update'}. Click a name to open it in the shop.`:'No prices loaded yet.';}
+$('tastes').addEventListener('click',e=>{const b=e.target.closest('[data-taste]');if(!b)return;e.stopPropagation();taste=b.dataset.taste;showAll=false;renderCat()});
+$('country').addEventListener('change',e=>{e.stopPropagation();land=e.target.value;showAll=false;renderCat()});
+['maxp','instock'].forEach(k=>$(k).addEventListener(k==='maxp'?'input':'change',()=>{showAll=false;renderCat()}));
 
 const say=m=>{$('status').textContent=m};
 const REPO='Ingenium-Arcanum/bottle-fund-data',API=`https://api.github.com/repos/${REPO}/contents/data.json`;
