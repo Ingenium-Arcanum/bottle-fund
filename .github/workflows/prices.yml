@@ -41,3 +41,15 @@ jobs:
           git commit -m "Refresh Gall & Gall prices"
           git pull --rebase
           git push
+
+      # Runs after the commit, so good categories are saved either way. A red run means at
+      # least one category was not read in full; GitHub emails you about failed runs.
+      - name: Check every category was read in full
+        run: |
+          node -e '
+            const cov = require("./prices.json").coverage || [];
+            const bad = cov.filter(c => !c.complete);
+            for (const c of bad) console.log(`::error title=${c.cat} incomplete::${c.problem}`);
+            console.log(`${cov.length - bad.length} of ${cov.length} categories complete.`);
+            process.exit(bad.length ? 1 : 0);
+          '

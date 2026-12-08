@@ -124,6 +124,10 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
     <div class="scroll"><table class="stack"><thead><tr><th>Bottle</th><th>Type</th><th class="num">Price</th><th></th></tr></thead><tbody id="cat"></tbody></table></div>
     <button class="ghost" id="more" hidden>Show all</button>
   </div>
+  <details class="card" id="covBox"><summary id="covSum">What's in this list</summary>
+    <p class="note">Every week the scraper reads each category in full and checks the count against the total Gall &amp; Gall shows. Bottles left out are counted below with the reason.</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>Category</th><th class="num">Gall lists</th><th class="num">In this list</th><th>Left out</th></tr></thead><tbody id="cov"></tbody></table></div>
+  </details>
   <details class="card"><summary>Add a bottle that isn't in the list</summary>
     <form id="custom" class="row" style="margin-top:8px">
       <input id="cName" class="grow" placeholder="Name" required aria-label="Name">
@@ -373,13 +377,18 @@ $('dep').addEventListener('submit',e=>{e.preventDefault();const dp={id:nid(),who
 $('set').addEventListener('submit',e=>{e.preventDefault();const s={names:[$('n0').value.trim()||'Person 1',$('n1').value.trim()||'Person 2'],monthly:[+$('m0').value||0,+$('m1').value||0]};
   change(x=>{x.settings=s},'Update settings','Saved.')});
 
+function renderCov(cv){if(!cv.length){$('covBox').hidden=true;return}$('covBox').hidden=false;
+  const bad=cv.filter(r=>!r.complete),L=cv.reduce((a,r)=>a+(+r.listed||0),0),K=cv.reduce((a,r)=>a+(+r.kept||0),0);
+  $('covSum').textContent=bad.length?`What's in this list: ${bad.length} categor${bad.length===1?'y':'ies'} incomplete last update`:`What's in this list: all ${cv.length} categories complete (${K.toLocaleString('en-GB')} of ${L.toLocaleString('en-GB')} products)`;
+  $('cov').innerHTML=cv.map(r=>{const sk=Object.entries(r.skipped||{}).map(([w,v])=>`${esc(v.n)} ${esc(w)}`).join('<br>');
+    return `<tr><td>${esc(r.cat)}${r.complete?'':` <span class="pill up">${esc(r.problem||'incomplete')}</span>`}</td><td class="num">${esc(r.listed)}</td><td class="num">${esc(r.kept)}</td><td class="meta">${sk||'Nothing'}</td></tr>`}).join('')}
 function lock(){$('gate').hidden=false;$('tok').focus()}
 $('gateF').addEventListener('submit',async e=>{e.preventDefault();token=$('tok').value.trim();$('gateMsg').textContent='Checking…';
   try{adopt(await pull());try{localStorage.setItem('bf_token',token)}catch(x){}$('gate').hidden=true;$('tok').value='';say('Synced. Changes reach the other person within about 20 seconds.')}
   catch(x){$('gateMsg').textContent=x.auth?'That key does not open the fund. Check you copied all of it.':'Could not reach GitHub. Try again.'}});
 async function sync(){if(!token||busy||!$('gate').hidden)return;try{const d=await pull();if(!busy)adopt(d)}catch(e){if(e.auth)lock()}}
 render();
-fetch('prices.json',{cache:'no-cache'}).then(r=>r.json()).then(v=>{cat={items:Array.isArray(v.items)?v.items.filter(c=>c&&c.name&&isFinite(+c.price)):[],updated:String(v.updated||'')};byUrl=new Map(cat.items.map(c=>[c.url,c]));render()}).catch(()=>{$('catLead').textContent='Could not load the price list.'});
+fetch('prices.json',{cache:'no-cache'}).then(r=>r.json()).then(v=>{renderCov(Array.isArray(v.coverage)?v.coverage:[]);cat={items:Array.isArray(v.items)?v.items.filter(c=>c&&c.name&&isFinite(+c.price)):[],updated:String(v.updated||'')};byUrl=new Map(cat.items.map(c=>[c.url,c]));render()}).catch(()=>{$('catLead').textContent='Could not load the price list.'});
 if(token){say('Loading the pot…');pull().then(d=>{adopt(d);say('Synced. Changes reach the other person within about 20 seconds.')}).catch(e=>{if(e.auth)lock();else say('Could not reach GitHub. Showing nothing until it answers.')})}else lock();
 setInterval(sync,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 }
